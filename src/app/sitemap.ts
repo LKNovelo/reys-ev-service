@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, STATIC_ROUTES } from "@/lib/siteConfig";
 import { sanityFetch } from "@/lib/sanity";
+import { SERVICE_AREA_CITIES_CONTENT } from "@/lib/serviceAreaCities";
 
 export const revalidate = 3600;
 
@@ -26,6 +27,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   );
 
+  const cityEntries: MetadataRoute.Sitemap = SERVICE_AREA_CITIES_CONTENT.map(
+    ({ slug }) => ({
+      url: `${SITE_URL}/service-area/${slug}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })
+  );
+
   let postEntries: MetadataRoute.Sitemap = [];
 
   try {
@@ -41,5 +51,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // failing the whole sitemap.
   }
 
-  return [...staticEntries, ...postEntries];
+  return [...staticEntries, ...cityEntries, ...postEntries];
 }

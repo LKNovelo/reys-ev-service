@@ -1,0 +1,319 @@
+import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CTABar } from "@/components/CTABlocks";
+import JsonLd, {
+  faqSchema,
+  breadcrumbSchema,
+  cityServiceSchema,
+} from "@/components/JsonLd";
+import { SITE_URL } from "@/lib/siteConfig";
+import {
+  SERVICE_AREA_CITIES_CONTENT,
+  getCity,
+} from "@/lib/serviceAreaCities";
+import {
+  distanceFromServiceCenter,
+  getServiceRing,
+  formatServiceAreaFee,
+  SERVICE_AREA_CENTER,
+} from "@/lib/serviceArea";
+import type { Metadata } from "next";
+
+interface PageProps {
+  params: Promise<{ city: string }>;
+}
+
+export function generateStaticParams() {
+  return SERVICE_AREA_CITIES_CONTENT.map(({ slug }) => ({ city: slug }));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { city: slug } = await params;
+  const city = getCity(slug);
+  if (!city) return { title: "Service area not found" };
+
+  const title = `Mobile Tesla Repair in ${city.name}, CA`;
+  return {
+    title,
+    description: city.metaDescription,
+    alternates: { canonical: `/service-area/${city.slug}` },
+    openGraph: {
+      title: `${title} | Ray's EV Service`,
+      description: city.metaDescription,
+      url: `${SITE_URL}/service-area/${city.slug}`,
+      siteName: "Ray's EV Service",
+      locale: "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | Ray's EV Service`,
+      description: city.metaDescription,
+    },
+  };
+}
+
+export default async function ServiceAreaCityPage({ params }: PageProps) {
+  const { city: slug } = await params;
+  const city = getCity(slug);
+  if (!city) notFound();
+
+  // Computed, never stored — always consistent with the coverage map.
+  const miles = distanceFromServiceCenter(city.lat, city.lng);
+  const ring = getServiceRing(miles);
+  const feeLabel = ring ? formatServiceAreaFee(ring.fee) : "Call to confirm";
+  const roundedMiles = Math.round(miles);
+
+  const nearby = city.nearby
+    .map((s) => getCity(s))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c));
+
+  return (
+    <>
+      <JsonLd
+        data={cityServiceSchema({
+          cityName: city.name,
+          slug: city.slug,
+          description: city.metaDescription,
+          lat: city.lat,
+          lng: city.lng,
+        })}
+      />
+      <JsonLd data={faqSchema(city.faqs)} />
+      <JsonLd
+        data={breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Coverage", path: "/coverage" },
+          { name: city.name, path: `/service-area/${city.slug}` },
+        ])}
+      />
+
+      <Nav />
+      <main>
+        {/* Hero */}
+        <div className="bg-brand-surface border-b border-brand-border px-5 py-14">
+          <div className="max-w-4xl mx-auto">
+            <nav aria-label="Breadcrumb" className="mb-4">
+              <ol className="flex items-center gap-2 text-xs font-body text-brand-muted">
+                <li><Link href="/" className="hover:text-brand-green">Home</Link></li>
+                <li aria-hidden="true">›</li>
+                <li><Link href="/coverage" className="hover:text-brand-green">Coverage</Link></li>
+                <li aria-hidden="true">›</li>
+                <li className="text-brand-dark">{city.name}</li>
+              </ol>
+            </nav>
+
+            <span className="section-label">{city.county}</span>
+            <h1 className="font-display font-semibold text-brand-dark text-4xl sm:text-5xl tracking-wide mb-4">
+              Mobile Tesla repair in {city.name}
+            </h1>
+            <p className="font-body text-brand-muted text-lg leading-relaxed max-w-2xl mb-6">
+              {city.intro}
+            </p>
+
+            {/* The computed facts — this is what makes the page specific. */}
+            <div className="grid sm:grid-cols-3 gap-3 mb-6">
+              <div className="bg-white border border-brand-border rounded-card p-4">
+                <p className="font-display font-semibold text-brand-green text-2xl">
+                  ~{roundedMiles} mi
+                </p>
+                <p className="font-body text-brand-muted text-xs mt-1">
+                  From the Eastvale service-area center
+                </p>
+              </div>
+              <div className="bg-white border border-brand-border rounded-card p-4">
+                <p className="font-display font-semibold text-brand-green text-2xl">
+                  {ring?.fee === 0 ? "$0" : `$${ring?.fee ?? "—"}`}
+                </p>
+                <p className="font-body text-brand-muted text-xs mt-1">
+                  {feeLabel} · confirmed before dispatch
+                </p>
+              </div>
+              <div className="bg-white border border-brand-border rounded-card p-4">
+                <p className="font-display font-semibold text-brand-green text-2xl">
+                  On-site
+                </p>
+                <p className="font-body text-brand-muted text-xs mt-1">
+                  Home, office, or safe roadside
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <a
+                href="tel:+19516226222"
+                className="bg-brand-amber text-brand-dark font-body font-semibold text-sm px-6 py-3.5 rounded-lg hover:brightness-95 transition-all"
+              >
+                Call (951) 622-6222
+              </a>
+              <Link
+                href="/contact"
+                className="font-body font-semibold text-sm px-6 py-3.5 rounded-lg border border-brand-green text-brand-green hover:bg-brand-green-lt transition-all"
+              >
+                Request a visit
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Getting there + local context */}
+        <section className="py-16 px-5 bg-white">
+          <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
+            <div>
+              <span className="section-label">Getting to you</span>
+              <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-3">
+                The drive
+              </h2>
+              <p className="font-body text-brand-muted text-base leading-relaxed">
+                {city.route}
+              </p>
+            </div>
+            <div>
+              <span className="section-label">What we see here</span>
+              <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-3">
+                {city.name} specifics
+              </h2>
+              <p className="font-body text-brand-muted text-base leading-relaxed">
+                {city.localContext}
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Common jobs */}
+        <section className="py-16 px-5 bg-brand-surface border-y border-brand-border">
+          <div className="max-w-4xl mx-auto">
+            <span className="section-label">Most requested</span>
+            <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-8">
+              What {city.name} calls about
+            </h2>
+            <div className="grid sm:grid-cols-3 gap-4">
+              {city.commonJobs.map(({ title, detail }) => (
+                <div
+                  key={title}
+                  className="bg-white border border-brand-border rounded-card p-5"
+                >
+                  <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide mb-2">
+                    {title}
+                  </h3>
+                  <p className="font-body text-brand-muted text-sm leading-relaxed">
+                    {detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-8">
+              <Link
+                href="/services"
+                className="font-body inline-flex items-center gap-2 text-brand-green font-semibold text-sm border border-brand-green px-6 py-3 rounded-lg hover:bg-white transition-colors"
+              >
+                All services &amp; pricing
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Fee-avoidance option — only shown where a fee actually applies. */}
+        {ring && ring.fee > 0 && (
+          <section className="py-14 px-5 bg-white">
+            <div className="max-w-3xl mx-auto border-2 border-brand-green rounded-card p-6 sm:p-8 bg-brand-green-lt">
+              <span className="section-label">Want to skip the ${ring.fee}?</span>
+              <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-3">
+                You can come to us instead
+              </h2>
+              <p className="font-body text-brand-dark text-base leading-relaxed mb-4">
+                The ${ring.fee} covers drive time to {city.name}. If you&apos;d
+                rather keep it, meet Ray at {SERVICE_AREA_CENTER.address} by
+                appointment and the service-area fee doesn&apos;t apply. Same
+                diagnostics, same written report.
+              </p>
+              <p className="font-body text-brand-muted text-sm leading-relaxed mb-5">
+                By appointment only — there&apos;s no waiting room or walk-in
+                counter. Call or text to arrange a time.
+              </p>
+              <a
+                href="tel:+19516226222"
+                className="bg-brand-green text-white font-body font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors inline-block"
+              >
+                Call (951) 622-6222
+              </a>
+            </div>
+          </section>
+        )}
+
+        {/* Ray's note */}
+        <section className="py-16 px-5 bg-white">
+          <div className="max-w-3xl mx-auto">
+            <span className="section-label">From the field</span>
+            <blockquote className="border-l-4 border-brand-amber pl-5 py-1">
+              <p className="font-body text-brand-dark text-lg leading-relaxed italic">
+                {city.rayNote}
+              </p>
+              <footer className="font-body text-brand-muted text-sm mt-3 not-italic">
+                — Ray Novelo, owner
+              </footer>
+            </blockquote>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section className="py-16 px-5 bg-brand-surface border-y border-brand-border">
+          <div className="max-w-3xl mx-auto">
+            <span className="section-label">Common questions</span>
+            <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-8">
+              {city.name} questions
+            </h2>
+            <div className="flex flex-col gap-5">
+              {city.faqs.map(({ q, a }) => (
+                <div key={q}>
+                  <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide mb-1.5">
+                    {q}
+                  </h3>
+                  <p className="font-body text-brand-muted text-base leading-relaxed">
+                    {a}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Nearby + coverage link */}
+        <section className="py-14 px-5 bg-white">
+          <div className="max-w-4xl mx-auto">
+            <span className="section-label">Nearby</span>
+            <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-5">
+              Other areas Ray covers
+            </h2>
+            <div className="flex flex-wrap gap-3 mb-6">
+              {nearby.map((n) => (
+                <Link
+                  key={n.slug}
+                  href={`/service-area/${n.slug}`}
+                  className="font-body text-sm border border-brand-border rounded-lg px-4 py-2.5 text-brand-dark hover:border-brand-green hover:text-brand-green transition-colors"
+                >
+                  Tesla repair in {n.name} →
+                </Link>
+              ))}
+            </div>
+            <p className="font-body text-brand-muted text-sm leading-relaxed">
+              Not in {city.name}? Ray covers a 100-mile radius from the Eastvale
+              service-area center at {SERVICE_AREA_CENTER.address}.{" "}
+              <Link href="/coverage" className="text-brand-green font-semibold hover:underline">
+                Check your ZIP on the coverage map
+              </Link>{" "}
+              for an exact fee estimate.
+            </p>
+          </div>
+        </section>
+
+        <CTABar />
+      </main>
+      <Footer />
+    </>
+  );
+}

@@ -1,7 +1,8 @@
 import {
   SITE_URL,
   BUSINESS,
-  SERVICE_AREA_CITIES,
+  MAX_SERVICE_MILES,
+  citiesInServiceRange,
   OPENING_HOURS,
 } from "@/lib/siteConfig";
 import { SERVICE_AREA_CENTER } from "@/lib/serviceArea";
@@ -58,14 +59,28 @@ export function localBusinessSchema() {
       latitude: BUSINESS.latitude,
       longitude: BUSINESS.longitude,
     },
-    areaServed: SERVICE_AREA_CITIES.map((city) => ({
-      "@type": "City",
-      name: city,
-      containedInPlace: {
-        "@type": "State",
-        name: "California",
+    areaServed: [
+      // The real boundary: a 100-mile radius from the service-area center.
+      // Kept in sync with the ring model rather than restated by hand.
+      {
+        "@type": "GeoCircle",
+        geoMidpoint: {
+          "@type": "GeoCoordinates",
+          latitude: SERVICE_AREA_CENTER.lat,
+          longitude: SERVICE_AREA_CENTER.lng,
+        },
+        // Metres. 100 miles — the outermost ring in serviceArea.ts.
+        geoRadius: String(Math.round(MAX_SERVICE_MILES * 1609.344)),
+        description: `Within ${MAX_SERVICE_MILES} miles of ${SERVICE_AREA_CENTER.address}`,
       },
-    })),
+      // Named markets, so engines have familiar strings to match against.
+      // Filtered against the radius so a stale entry can't misrepresent range.
+      ...citiesInServiceRange().map(({ name }) => ({
+        "@type": "City",
+        name,
+        containedInPlace: { "@type": "State", name: "California" },
+      })),
+    ],
     openingHoursSpecification: [
       ...OPENING_HOURS.map(({ days, opens, closes }) => ({
         "@type": "OpeningHoursSpecification",
@@ -142,6 +157,51 @@ export function servicesSchema(services: SchemaService[]) {
           : {}),
       },
     })),
+  };
+}
+
+/* ── City service area ─────────────────────────────────────────────────────── */
+
+/**
+ * Ties a specific city to the business as a served area. Paired with the
+ * FAQPage and BreadcrumbList schemas on each /service-area/[city] page.
+ */
+export function cityServiceSchema({
+  cityName,
+  slug,
+  description,
+  lat,
+  lng,
+}: {
+  cityName: string;
+  slug: string;
+  description: string;
+  lat: number;
+  lng: number;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: `Mobile Tesla diagnostics and repair in ${cityName}, CA`,
+    description,
+    serviceType: "Mobile electric vehicle diagnostics and repair",
+    provider: { "@id": BUSINESS_ID },
+    areaServed: {
+      "@type": "City",
+      name: cityName,
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: lat,
+        longitude: lng,
+      },
+      containedInPlace: { "@type": "State", name: "California" },
+    },
+    url: `${SITE_URL}/service-area/${slug}`,
+    availableChannel: {
+      "@type": "ServiceChannel",
+      serviceUrl: `${SITE_URL}/contact`,
+      servicePhone: BUSINESS.phone,
+    },
   };
 }
 
