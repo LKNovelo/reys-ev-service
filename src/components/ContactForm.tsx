@@ -12,6 +12,19 @@ const serviceOptions = [
 ];
 
 const modelOptions = ["Model 3", "Model Y", "Model S", "Model X", "Not sure"];
+
+// Self-reported attribution. This is the only way to see channels analytics
+// can't observe — AI assistants, word of mouth, and people who saw the van.
+const referralOptions = [
+  "Google search",
+  "ChatGPT or another AI assistant",
+  "Friend or family referred me",
+  "Another Tesla owner / online group",
+  "Social media",
+  "Saw the van",
+  "I'm a returning customer",
+  "Somewhere else",
+];
 const yearOptions = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
 const contactPrefs = ["Phone call", "Text message", "Email"];
 
@@ -48,6 +61,7 @@ export default function ContactForm() {
       faultcodes: (data.get("faultcodes") as string) || "",
       issue: (data.get("issue") as string) || "",
       contactpref: (data.get("contactpref") as string) || "Phone call",
+      referral: (data.get("referral") as string) || "",
       company: (data.get("company") as string) || "", // honeypot
       warrantyAck: true,
     };
@@ -249,6 +263,26 @@ export default function ContactForm() {
           placeholder="e.g. Car won't charge past 60%, started three weeks ago. No error codes showing but range has dropped noticeably..."
           className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-green resize-none"
         />
+      </div>
+
+      {/* Attribution */}
+      <div>
+        <label htmlFor="referral" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">
+          How did you hear about us? <span className="font-normal text-brand-muted">optional</span>
+        </label>
+        <select
+          id="referral"
+          name="referral"
+          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:border-brand-green bg-white"
+        >
+          <option value="">Prefer not to say</option>
+          {referralOptions.map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+        <p className="font-body text-xs text-brand-muted mt-1.5 leading-relaxed">
+          Genuinely helpful — it tells Ray where to spend his time.
+        </p>
       </div>
 
       {/* Contact pref */}

@@ -3,6 +3,7 @@ import { Oswald, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/siteConfig";
 import JsonLd, { localBusinessSchema } from "@/components/JsonLd";
+import { Analytics } from "@vercel/analytics/next";
 
 const oswald = Oswald({
   subsets: ["latin"],
@@ -64,6 +65,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             recommends over hand-rolling a <head>. */}
         <JsonLd data={localBusinessSchema()} />
         {children}
+        {/* Pageview analytics. Cookieless, so no consent banner is required.
+            Custom events (track()) need a Vercel Pro plan — on Hobby this
+            records page views only. */}
+        <Analytics />
       </body>
     </html>
   );

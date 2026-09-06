@@ -20,6 +20,7 @@ const LIMITS: Record<string, number> = {
   faultcodes: 2000,
   issue: 4000,
   contactpref: 30,
+  referral: 60,
 };
 
 type Payload = Record<string, unknown>;
@@ -103,6 +104,7 @@ export async function POST(request: Request) {
     ["Tesla", vehicle],
     ["Location / zip", f.location || "—"],
     ["Preferred contact", f.contactpref || "Phone call"],
+    ["Heard about us via", f.referral || "Not answered"],
   ];
 
   const text = [
