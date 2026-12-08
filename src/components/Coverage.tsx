@@ -1,11 +1,9 @@
 import Link from "next/link";
-import {
-  EXTENDED_HOURS_FEE,
-  NORMAL_SERVICE_HOURS,
-  SERVICE_RINGS,
-} from "@/lib/serviceArea";
+import { fetchSiteSettings } from "@/lib/siteSettings";
 
-export default function Coverage() {
+export default async function Coverage() {
+  const settings = await fetchSiteSettings();
+
   return (
     <section className="py-16 px-5 bg-brand-surface border-t border-brand-border">
       <div className="max-w-6xl mx-auto">
@@ -16,7 +14,7 @@ export default function Coverage() {
               Mobile Coverage up to 100 Miles
             </h2>
             <p className="font-body text-brand-muted text-base mt-2 max-w-2xl leading-relaxed">
-              Ray&apos;s EV Service is based in Corona. Travel fees are measured from the Eastvale
+              Ray&apos;s EV Service is based in Eastvale. Travel fees are measured from the Eastvale
               service-area center in 20-mile bands and confirmed before dispatch.
             </p>
           </div>
@@ -26,7 +24,7 @@ export default function Coverage() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
-          {SERVICE_RINGS.map((ring) => (
+          {settings.serviceRings.map((ring) => (
             <div key={ring.maxMiles} className="bg-white rounded-card border border-brand-border p-4">
               <span className="w-3 h-3 rounded-full block mb-3" style={{ backgroundColor: ring.color }} />
               <p className="font-body text-brand-muted text-xs mb-1">{ring.range}</p>
@@ -39,14 +37,14 @@ export default function Coverage() {
 
         <div className="bg-white rounded-card border border-brand-border p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <p className="font-body font-semibold text-brand-dark text-sm">
-            Normal hours: {NORMAL_SERVICE_HOURS}
+            Normal hours: {settings.hoursWeekdayCompact}
           </p>
           <span className="hidden sm:block text-brand-border">|</span>
           <p className="font-body text-brand-muted text-sm">
-            Extended Service Hours outside that window: <strong className="text-brand-dark">${EXTENDED_HOURS_FEE} flat fee</strong>
+            Extended Service Hours outside that window: <strong className="text-brand-dark">${settings.extendedHoursFee} flat fee</strong>
           </p>
-          <a href="tel:+19516226222" className="font-body font-semibold text-sm text-brand-green hover:underline sm:ml-auto shrink-0">
-            Call (951) 622-6222
+          <a href={settings.phoneHref} className="font-body font-semibold text-sm text-brand-green hover:underline sm:ml-auto shrink-0">
+            Call {settings.phoneDisplay}
           </a>
         </div>
       </div>

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Logo from "./Logo";
 import { sanityFetch } from "@/lib/sanity";
+import { BUSINESS } from "@/lib/siteConfig";
+import { fetchSiteSettings, type ResolvedSiteSettings } from "@/lib/siteSettings";
 
 interface FooterService {
   _id: string;
@@ -35,24 +37,26 @@ const resourceLinks = [
 
 export default async function Footer() {
   let serviceLinks = fallbackServiceLinks;
+  const [servicesResult, settings] = await Promise.all([
+    sanityFetch<FooterService[]>(FOOTER_SERVICES_QUERY, {}, []),
+    fetchSiteSettings(),
+  ]);
 
-  try {
-    const services = await sanityFetch<FooterService[]>(FOOTER_SERVICES_QUERY);
-    if (services?.length) {
-      serviceLinks = services.map(({ title, slug }) => ({
-        // Anchors match the id on each service card in /services.
-        href: slug?.current ? `/services#${slug.current}` : "/services",
-        label: title,
-      }));
-    }
-  } catch {
-    // Keep the fallback list.
+  if (servicesResult?.length) {
+    serviceLinks = servicesResult.map(({ title, slug }) => ({
+      // Anchors match the id on each service card in /services.
+      href: slug?.current ? `/services#${slug.current}` : "/services",
+      label: title,
+    }));
   }
 
-  return renderFooter(serviceLinks);
+  return renderFooter(serviceLinks, settings);
 }
 
-function renderFooter(serviceLinks: { href: string; label: string }[]) {
+function renderFooter(
+  serviceLinks: { href: string; label: string }[],
+  settings: ResolvedSiteSettings
+) {
   return (
     <footer className="bg-brand-dark text-white">
       <div className="max-w-6xl mx-auto px-5 pt-14 pb-8">
@@ -74,14 +78,14 @@ function renderFooter(serviceLinks: { href: string; label: string }[]) {
               </div>
             </Link>
             <p className="font-body text-white/75 text-sm leading-relaxed mb-4">
-              Mobile Tesla diagnostics and selected repairs across Southern California. Based in Corona; travel fees are calculated from the Eastvale service-area center.
+              Mobile Tesla diagnostics and selected repairs across Southern California. Based in Eastvale; travel fees are calculated from the Eastvale service-area center.
             </p>
             <div className="flex flex-col gap-1.5">
-              <a href="tel:+19516226222" className="font-body text-white/70 hover:text-white text-sm transition-colors">
-                (951) 622-6222
+              <a href={settings.phoneHref} className="font-body text-white/70 hover:text-white text-sm transition-colors">
+                {settings.phoneDisplay}
               </a>
-              <a href="mailto:RaysEVService@gmail.com" className="font-body text-white/70 hover:text-white text-sm transition-colors">
-                RaysEVService@gmail.com
+              <a href={settings.emailHref} className="font-body text-white/70 hover:text-white text-sm transition-colors">
+                {settings.email}
               </a>
             </div>
           </div>
@@ -125,9 +129,9 @@ function renderFooter(serviceLinks: { href: string; label: string }[]) {
             </h3>
             <div className="flex flex-col gap-2 mb-6">
               {[
-                { day: "Monday – Friday", time: "9:00 AM – 5:00 PM" },
-                { day: "Saturday",        time: "By appointment"    },
-                { day: "Sunday",          time: "By appointment"    },
+                { day: "Monday – Friday", time: settings.hoursWeekday },
+                { day: "Saturday",        time: settings.hoursWeekend },
+                { day: "Sunday",          time: settings.hoursWeekend },
               ].map(({ day, time }) => (
                 <div key={day} className="flex justify-between gap-4 text-sm border-b border-white/10 pb-2">
                   <span className="font-body text-white/70">{day}</span>
@@ -136,13 +140,13 @@ function renderFooter(serviceLinks: { href: string; label: string }[]) {
               ))}
             </div>
             <p className="font-body text-white/70 text-xs leading-relaxed mb-4">
-              Appointments outside 9:00 AM–5:00 PM include a flat $50 Extended Service Hours fee.
+              {settings.extendedHoursNote}
             </p>
             <a
-              href="tel:+19516226222"
+              href={settings.phoneHref}
               className="font-body inline-flex w-full justify-center items-center bg-brand-amber text-brand-dark font-semibold text-sm px-5 py-2.5 rounded-lg hover:brightness-95 transition-all"
             >
-              Call (951) 622-6222
+              Call {settings.phoneDisplay}
             </a>
           </div>
         </div>
@@ -150,7 +154,7 @@ function renderFooter(serviceLinks: { href: string; label: string }[]) {
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="font-body text-white/70 text-xs">
-            &copy; {new Date().getFullYear()} Ray&apos;s EV Service. Corona, CA. All rights reserved.
+            &copy; {new Date().getFullYear()} {BUSINESS.name}. {BUSINESS.city}, {BUSINESS.region}. All rights reserved.
           </p>
           <p className="font-body text-white/60 text-xs">
             Tesla&reg; is a registered trademark of Tesla, Inc. Ray&apos;s EV Service is an independent service provider and is not affiliated with Tesla, Inc.

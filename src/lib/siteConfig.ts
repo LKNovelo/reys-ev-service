@@ -4,6 +4,8 @@
  */
 
 import {
+  EXTENDED_HOURS_FEE,
+  SERVICE_AREA_CENTER,
   SERVICE_RINGS,
   distanceFromServiceCenter,
 } from "./serviceArea";
@@ -18,19 +20,22 @@ export const BUSINESS = {
   name: "Ray's EV Service",
   legalName: "Ray's EV Service",
   description:
-    "Veteran-owned mobile diagnostics and selected repairs for Tesla Model S, Model 3, Model X, and Model Y. " +
-    "Qualified independent repairer serving Southern California from Corona.",
+    "Veteran-owned mobile diagnostics and selected repairs for Tesla Model S, 3, X, Y, Cybertruck, and other EV makes. " +
+    "Qualified independent repairer serving Southern California from Eastvale.",
   phone: "+1-951-622-6222",
+  phoneDisplay: "(951) 622-6222",
+  phoneHref: "tel:+19516226222",
   email: "RaysEVService@gmail.com",
+  emailHref: "mailto:RaysEVService@gmail.com",
   founder: "Ray Novelo",
-  // Service-area business — the street address is intentionally not published,
-  // matching the Google Business Profile configuration.
-  city: "Corona",
+  // Appointment-only meetup / service-area center (no walk-in counter).
+  streetAddress: "12571 Limonite Ave",
+  city: "Eastvale",
   region: "CA",
-  postalCode: "92879",
+  postalCode: "91752",
   country: "US",
-  latitude: 33.8753,
-  longitude: -117.5664,
+  latitude: SERVICE_AREA_CENTER.lat,
+  longitude: SERVICE_AREA_CENTER.lng,
   priceRange: "$$",
 } as const;
 
@@ -160,6 +165,23 @@ export const OPENING_HOURS = [
     closes: "17:00",
   },
 ] as const;
+
+export function formatTime12h(hhmm: string): string {
+  const [hourStr, minStr] = hhmm.split(":");
+  const hour24 = Number(hourStr);
+  const period = hour24 >= 12 ? "PM" : "AM";
+  const hour12 = hour24 % 12 === 0 ? 12 : hour24 % 12;
+  return `${hour12}:${minStr} ${period}`;
+}
+
+const weekdayOpens = formatTime12h(OPENING_HOURS[0].opens);
+const weekdayCloses = formatTime12h(OPENING_HOURS[0].closes);
+
+export const HOURS_WEEKDAY = `${weekdayOpens} – ${weekdayCloses}`;
+export const HOURS_WEEKDAY_COMPACT = `${weekdayOpens}–${weekdayCloses}`;
+export const HOURS_WEEKEND = "By appointment";
+export const HOURS_SUMMARY = `Mon–Fri ${HOURS_WEEKDAY_COMPACT} · Sat–Sun by appointment`;
+export const EXTENDED_HOURS_NOTE = `Appointments outside ${HOURS_WEEKDAY_COMPACT} (and weekends) include a flat $${EXTENDED_HOURS_FEE} Extended Service Hours fee.`;
 
 /**
  * Builds page metadata with a correct canonical URL and page-specific

@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { CTABar } from "@/components/CTABlocks";
+import JsonLd, { faqSchema } from "@/components/JsonLd";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/siteConfig";
 
@@ -60,20 +61,21 @@ const questions = [
 export default function EvGuidePage() {
   return (
     <>
+      <JsonLd data={faqSchema(questions)} />
       <Nav />
-      <main>
+      <main id="main-content">
         <section className="bg-brand-green-lt border-b border-brand-border px-5 py-14">
           <div className="max-w-4xl mx-auto">
-            <span className="section-label">New to Tesla Ownership</span>
+            <span className="section-label text-[#374151]">New to Tesla Ownership</span>
             <h1 className="font-display font-semibold text-brand-dark text-4xl sm:text-5xl tracking-wide mb-4">
               The First Things a New Tesla Owner Should Know
             </h1>
-            <p className="font-body text-brand-muted text-lg leading-relaxed max-w-3xl">
+            <p className="font-body text-[#374151] text-lg leading-relaxed max-w-3xl">
               An EV removes oil changes, spark plugs, exhaust work, and many engine-related repairs from the schedule.
               It adds a few habits of its own: charging where the car normally parks, reading release notes, watching
               tire wear, and understanding the low-voltage system.
             </p>
-            <p className="font-body text-brand-muted text-sm leading-relaxed max-w-3xl mt-4">
+            <p className="font-body text-[#374151] text-sm leading-relaxed max-w-3xl mt-4">
               Features and intervals vary by model, build date, configuration, and software. The owner&apos;s manual in
               the vehicle is the best source for that specific car.
             </p>

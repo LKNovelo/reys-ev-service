@@ -5,6 +5,7 @@ import type { PortableTextBlock } from "next-sanity";
 
 export interface SanityBlogPost {
   _id: string;
+  _updatedAt: string;          // ISO datetime
   title: string;
   slug: string;               // resolved from slug.current
   publishedAt: string;         // ISO datetime
@@ -63,6 +64,7 @@ const blogListQuery = `*[_type == "blogPost"] | order(publishedAt desc) {
 
 const blogPostQuery = `*[_type == "blogPost" && slug.current == $slug][0] {
   _id,
+  _updatedAt,
   title,
   "slug": slug.current,
   publishedAt,
@@ -94,15 +96,15 @@ const allSlugsQuery = `*[_type == "blogPost" && defined(slug.current)]{ "slug": 
 /* ── Fetch functions ───────────────────────────────────────────────────────── */
 
 export async function fetchAllBlogPosts(): Promise<SanityBlogListItem[]> {
-  return sanityFetch<SanityBlogListItem[]>(blogListQuery);
+  return sanityFetch<SanityBlogListItem[]>(blogListQuery, {}, []);
 }
 
 export async function fetchBlogPost(slug: string): Promise<SanityBlogPost | null> {
-  return sanityFetch<SanityBlogPost | null>(blogPostQuery, { slug });
+  return sanityFetch<SanityBlogPost | null>(blogPostQuery, { slug }, null);
 }
 
 export async function fetchAllSlugs(): Promise<{ slug: string }[]> {
-  return sanityFetch<{ slug: string }[]>(allSlugsQuery);
+  return sanityFetch<{ slug: string }[]>(allSlugsQuery, {}, []);
 }
 
 /* ── Helpers ───────────────────────────────────────────────────────────────── */

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { calcReadTime } from "@/lib/blogQueries";
 import type { SanityBlogListItem } from "@/lib/blogQueries";
 import { urlFor } from "@/lib/sanity";
@@ -44,14 +46,25 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
           <div className="grid sm:grid-cols-[auto_1fr] gap-0 border border-brand-green rounded-card overflow-hidden">
             {/* Featured Image */}
             {featuredPost.coverImage?.asset ? (
-              <img
-                src={urlFor(featuredPost.coverImage).width(320).height(320).url()}
-                alt={featuredPost.coverImage.alt || featuredPost.title}
-                className="w-full sm:w-80 h-64 sm:h-80 object-cover"
-              />
+              <div className="relative w-full sm:w-80 h-64 sm:h-80">
+                <Image
+                  src={urlFor(featuredPost.coverImage).width(640).height(640).auto("format").url()}
+                  alt={featuredPost.coverImage.alt || featuredPost.title}
+                  width={640}
+                  height={640}
+                  sizes="(max-width: 640px) 100vw, 320px"
+                  className="w-full h-full object-cover"
+                />
+              </div>
             ) : (
-              <div className="w-full sm:w-80 h-64 sm:h-80 bg-brand-green-lt flex items-center justify-center text-brand-muted">
-                <div className="text-sm font-body">Image</div>
+              <div className="w-full sm:w-80 h-64 sm:h-80 bg-brand-green-lt flex flex-col items-center justify-center gap-3 px-6 text-center">
+                <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-brand-green/50">
+                  <path d="M12 2.5l7.5 2.7v6.3c0 4.8-3.2 8.2-7.5 10-4.3-1.8-7.5-5.2-7.5-10V5.2L12 2.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                  <path d="M13 7.5 9.5 12.5h3l-1 4 4-5.5h-3l.5-3.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <span className="font-display text-xs font-semibold uppercase tracking-widest text-brand-green/80">
+                  {featuredPost.keywords?.[0] || "Field Notes"}
+                </span>
               </div>
             )}
 
@@ -81,12 +94,12 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
                 <span>{calcReadTime(featuredPost.bodyText)}</span>
               </div>
 
-              <a
+              <Link
                 href={`/blog/${featuredPost.slug}`}
                 className="inline-block text-brand-green font-display font-bold hover:text-brand-green-dk transition-colors"
               >
                 Read Article →
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -137,21 +150,30 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
       {displayedPosts.length > 0 ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {displayedPosts.map((post) => (
-            <a
+            <Link
               key={post._id}
               href={`/blog/${post.slug}`}
               className="group rounded-card border border-brand-border overflow-hidden hover:border-brand-green transition-colors"
             >
               {/* Card Image */}
               {post.coverImage?.asset ? (
-                <img
-                  src={urlFor(post.coverImage).width(400).height(200).url()}
+                <Image
+                  src={urlFor(post.coverImage).width(640).height(384).auto("format").url()}
                   alt={post.coverImage.alt || post.title}
+                  width={640}
+                  height={384}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="w-full h-48 object-cover group-hover:brightness-95 transition-all"
                 />
               ) : (
-                <div className="w-full h-48 bg-brand-blue-lt flex items-center justify-center text-brand-muted group-hover:bg-brand-blue transition-colors">
-                  <div className="text-sm font-body">Image</div>
+                <div className="w-full h-48 bg-brand-blue-lt flex flex-col items-center justify-center gap-2 px-4 text-center">
+                  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="text-brand-blue/45">
+                    <path d="M12 2.5l7.5 2.7v6.3c0 4.8-3.2 8.2-7.5 10-4.3-1.8-7.5-5.2-7.5-10V5.2L12 2.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    <path d="M13 7.5 9.5 12.5h3l-1 4 4-5.5h-3l.5-3.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <span className="font-display text-[11px] font-semibold uppercase tracking-widest text-brand-blue/80">
+                    {post.keywords?.[0] || "Field Notes"}
+                  </span>
                 </div>
               )}
 
@@ -173,12 +195,24 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
                   <span>{calcReadTime(post.bodyText)}</span>
                 </div>
               </div>
-            </a>
+            </Link>
           ))}
         </div>
       ) : (
         <div className="text-center py-12">
-          <p className="text-brand-muted font-body">No posts found. Add blog posts in the <a href="/studio" className="text-brand-green underline">Sanity Studio</a>.</p>
+          <p className="text-brand-muted font-body mb-4">No posts match that filter yet.</p>
+          {activeFilter !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveFilter(null);
+                setDisplayCount(6);
+              }}
+              className="font-body text-sm font-semibold text-brand-green border border-brand-green px-4 py-2 rounded-lg hover:bg-brand-green-lt transition-colors"
+            >
+              Show all posts
+            </button>
+          )}
         </div>
       )}
 

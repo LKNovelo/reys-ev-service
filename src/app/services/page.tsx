@@ -1,9 +1,11 @@
+import Image  from "next/image";
+import Link   from "next/link";
 import Nav    from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { CTABar } from "@/components/CTABlocks";
 import { sanityFetch } from "@/lib/sanity";
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/siteConfig";
+import { BUSINESS, pageMeta } from "@/lib/siteConfig";
 import JsonLd, { servicesSchema } from "@/components/JsonLd";
 
 export const metadata: Metadata = pageMeta({
@@ -19,17 +21,19 @@ interface Service {
   price: number;
   priceSuffix: string;
   featured: boolean;
+  category?: string;
   tag?: string;
+  includedItems?: string[];
   footerNote?: string;
   slug: { current: string };
 }
 
 const SERVICES_QUERY = `*[_type == "service"] | order(order asc) {
-  _id, title, shortDesc, price, priceSuffix, featured, tag, footerNote, slug
+  _id, title, shortDesc, price, priceSuffix, featured, category, tag, includedItems, footerNote, slug
 }`;
 
-// Bullet lists keyed by the CURRENT service titles.
-const includes: Record<string, string[]> = {
+// Legacy fallback bullet lists keyed by title until all Sanity service docs have `includedItems` backfilled.
+const legacyIncludes: Record<string, string[]> = {
   "EV Diagnostics": ["Relevant alerts and diagnostic data reviewed", "Current battery SOH estimate when supported", "Written findings and next steps", "Repair recommendation without an obligation to proceed"],
   "Remote Diagnostics": ["Owner-authorized Toolbox 3 review", "Initial scope and parts planning", "Written pre-visit summary", "Credited toward an eligible on-site repair"],
   "High Voltage Diagnostics": ["Charging and onboard-charger diagnosis", "Charge-port and latch inspection", "Available high-voltage battery data", "DC-to-DC system testing when indicated"],
@@ -40,7 +44,7 @@ const includes: Record<string, string[]> = {
   "HVAC Tune-Up": ["Cooling-performance test", "Blower and cabin-airflow check", "Leak and refrigerant-charge diagnosis", "Certified top-off or recharge when indicated"],
 };
 
-// Section subtitles keyed by the tag used as the group name.
+// Section subtitles keyed by the category (or legacy tag) used as the group name.
 const groupSubtitles: Record<string, string> = {
   "Diagnostics": "Find the problem",
   "Inspections": "Know before a deadline",
@@ -54,15 +58,15 @@ const warrantyNotes = [
 ];
 
 export default async function ServicesPage() {
-  const services = await sanityFetch<Service[]>(SERVICES_QUERY);
+  const services = await sanityFetch<Service[]>(SERVICES_QUERY, {}, []);
 
-  // Group services by their tag, preserving order.
-  const groups: { tag: string; items: Service[] }[] = [];
+  // Group services by category (falling back to legacy `tag`), preserving order.
+  const groups: { category: string; items: Service[] }[] = [];
   for (const s of services) {
-    const key = s.tag ?? "Services";
-    let group = groups.find((g) => g.tag === key);
+    const key = s.category || s.tag || "Services";
+    let group = groups.find((g) => g.category === key);
     if (!group) {
-      group = { tag: key, items: [] };
+      group = { category: key, items: [] };
       groups.push(group);
     }
     group.items.push(s);
@@ -72,7 +76,7 @@ export default async function ServicesPage() {
     <>
       <JsonLd data={servicesSchema(services)} />
       <Nav />
-      <main>
+      <main id="main-content">
         {/* Page hero */}
         <div className="bg-brand-surface border-b border-brand-border px-5 py-14">
           <div className="max-w-4xl mx-auto">
@@ -80,9 +84,12 @@ export default async function ServicesPage() {
             <h1 className="font-display font-semibold text-brand-dark text-4xl sm:text-5xl tracking-wide mb-4">
               Mobile Tesla Diagnostics, Inspections, and Selected Repairs
             </h1>
-            <p className="font-body text-brand-muted text-lg leading-relaxed max-w-2xl mb-6">
-              Ray services Tesla Model S, Model 3, Model X, and Model Y at homes, offices,
+            <p className="font-body text-brand-muted text-lg leading-relaxed max-w-2xl mb-3">
+              Mobile diagnostics, inspections, and selected repairs at homes, offices,
               and safe roadside locations. Scope, price, and travel fees are confirmed before dispatch.
+            </p>
+            <p className="font-body text-sm text-brand-dark font-medium mb-6">
+              Vehicles serviced: Tesla Model S, 3, X, Y, Cybertruck, and other EV makes.
             </p>
             <div className="flex flex-wrap gap-2">
               {["Qualified independent repairer", "Tesla Toolbox 3 access", "EPA Section 609 certified", "Veteran-owned"].map((t) => (
@@ -102,19 +109,34 @@ export default async function ServicesPage() {
               Services and Prices
             </h2>
 
-            {groups.map(({ tag, items }) => (
-              <div key={tag} className="mb-12 last:mb-0">
+            {groups.length === 0 ? (
+              <div className="rounded-card border border-brand-border bg-brand-surface p-6 text-center">
+                <p className="font-body text-brand-dark text-base mb-3">
+                  Our live service menu is temporarily unavailable. Call or text Ray directly for current pricing and availability.
+                </p>
+                <a
+                  href={BUSINESS.phoneHref}
+                  className="font-body inline-flex items-center justify-center bg-brand-green text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors"
+                >
+                  Call {BUSINESS.phoneDisplay}
+                </a>
+              </div>
+            ) : (
+              groups.map(({ category, items }) => (
+              <div key={category} className="mb-12 last:mb-0">
                 <div className="flex items-baseline gap-3 mb-5">
                   <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide uppercase">
-                    {tag}
+                    {category}
                   </h3>
-                  {groupSubtitles[tag] && (
-                    <span className="font-body text-brand-muted text-sm">{groupSubtitles[tag]}</span>
+                  {groupSubtitles[category] && (
+                    <span className="font-body text-brand-muted text-sm">{groupSubtitles[category]}</span>
                   )}
                 </div>
 
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {items.map(({ _id, title, shortDesc, price, priceSuffix, featured, footerNote, slug }) => (
+                  {items.map(({ _id, title, shortDesc, price, priceSuffix, featured, includedItems, footerNote, slug }) => {
+                    const bullets = includedItems?.length ? includedItems : (legacyIncludes[title] ?? []);
+                    return (
                     <div
                       id={slug?.current}
                       key={_id}
@@ -134,7 +156,7 @@ export default async function ServicesPage() {
                         {shortDesc}
                       </p>
                       <ul className="flex flex-col gap-1.5 mb-4">
-                        {(includes[title] ?? []).map((item) => (
+                        {bullets.map((item) => (
                           <li key={item} className="flex items-start gap-2 font-body text-xs text-brand-muted">
                             <span className="text-brand-green mt-0.5 shrink-0">✓</span>
                             {item}
@@ -152,11 +174,119 @@ export default async function ServicesPage() {
                           </span>
                         )}
                       </div>
+                      <Link
+                        href={`/contact?service=${encodeURIComponent(title)}`}
+                        className="font-body text-xs font-semibold text-brand-green hover:text-brand-green-dk mt-3 inline-flex items-center gap-1 transition-colors"
+                      >
+                        Book this service →
+                      </Link>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
-            ))}
+              ))
+            )}
+          </div>
+        </section>
+
+        {/* From the field — real diagnostic & repair photography */}
+        <section className="py-16 px-5 bg-white border-t border-brand-border">
+          <div className="max-w-5xl mx-auto">
+            <span className="section-label">From the Field</span>
+            <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-3">
+              Real Diagnostics &amp; Verified Results
+            </h2>
+            <p className="font-body text-brand-muted text-base leading-relaxed max-w-2xl mb-10">
+              Every diagnostic appointment uses live Service Mode Plus and Toolbox 3 data to confirm the fault before quoting parts — and verify the fix before handoff.
+            </p>
+
+            {/* Matched Before / After HV Battery Case Study */}
+            <div className="bg-brand-surface border border-brand-border rounded-card p-5 sm:p-6 mb-8">
+              <span className="section-label">Case Study · High-Voltage Battery Repair</span>
+              <h3 className="font-display font-semibold text-brand-dark text-xl tracking-wide mb-2">
+                Before &amp; After: High-Voltage Pack Service
+              </h3>
+              <p className="font-body text-brand-muted text-sm leading-relaxed mb-5 max-w-2xl">
+                Matched Service Mode Plus readings from the same vehicle: red failing cell modules triggering an &ldquo;HV Battery replacement recommended&rdquo; alert before service, followed by all green balanced modules after repair.
+              </p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <figure className="bg-white border border-brand-border rounded-card overflow-hidden">
+                  <Image
+                    src="/images/tesla-battery-health-before.webp"
+                    alt="Tesla Service Mode Plus screen before repair showing red failing high-voltage battery cells and HV battery replacement recommended alert"
+                    width={1400}
+                    height={1050}
+                    sizes="(max-width: 640px) 100vw, 480px"
+                    className="w-full h-56 sm:h-64 object-cover"
+                  />
+                  <figcaption className="px-4 py-3 font-body text-xs text-brand-dark border-t border-brand-border">
+                    <span className="font-semibold text-red-700 uppercase tracking-wider mr-2">Before</span>
+                    Failing cell modules flagged red in Service Mode Plus
+                  </figcaption>
+                </figure>
+                <figure className="bg-white border border-brand-border rounded-card overflow-hidden">
+                  <Image
+                    src="/images/tesla-battery-health-after.webp"
+                    alt="Tesla Service Mode Plus screen on the same vehicle after repair showing all green high-voltage battery cells and active charging"
+                    width={1400}
+                    height={1050}
+                    sizes="(max-width: 640px) 100vw, 480px"
+                    className="w-full h-56 sm:h-64 object-cover"
+                  />
+                  <figcaption className="px-4 py-3 font-body text-xs text-brand-dark border-t border-brand-border">
+                    <span className="font-semibold text-brand-green uppercase tracking-wider mr-2">After</span>
+                    Same vehicle after service — all pack modules green and charging
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+
+            {/* Additional diagnostic & HV work photos */}
+            <div className="grid sm:grid-cols-3 gap-5">
+              <figure className="bg-white border border-brand-border rounded-card overflow-hidden flex flex-col">
+                <Image
+                  src="/images/tesla-service-mode-bms-overview.webp"
+                  alt="Tesla Service Mode charging and BMS overview showing green High Voltage Interlock Loop, pack contactors, and charge port status"
+                  width={1400}
+                  height={1050}
+                  sizes="(max-width: 640px) 100vw, 320px"
+                  className="w-full h-48 object-cover"
+                />
+                <figcaption className="p-4 font-body text-xs text-brand-muted leading-relaxed">
+                  <strong className="text-brand-dark block mb-1">Charging &amp; BMS Verification</strong>
+                  Live HVIL, pack contactor, and charge-port telemetry checked in Service Mode.
+                </figcaption>
+              </figure>
+              <figure className="bg-white border border-brand-border rounded-card overflow-hidden flex flex-col">
+                <Image
+                  src="/images/tesla-hvac-routine-passed.webp"
+                  alt="Tesla Service Mode HVAC System Performance Test displaying Routine Passed with a green checkmark"
+                  width={1400}
+                  height={1050}
+                  sizes="(max-width: 640px) 100vw, 320px"
+                  className="w-full h-48 object-cover"
+                />
+                <figcaption className="p-4 font-body text-xs text-brand-muted leading-relaxed">
+                  <strong className="text-brand-dark block mb-1">HVAC Performance Test</strong>
+                  Post-service thermal routine verification after certified refrigerant work.
+                </figcaption>
+              </figure>
+              <figure className="bg-white border border-brand-border rounded-card overflow-hidden flex flex-col">
+                <Image
+                  src="/images/ray-high-voltage-wiring.webp"
+                  alt="Ray Novelo servicing orange high-voltage wiring and connections in the rear trunk area of an electric vehicle"
+                  width={960}
+                  height={1280}
+                  sizes="(max-width: 640px) 100vw, 320px"
+                  className="w-full h-48 object-cover object-top"
+                />
+                <figcaption className="p-4 font-body text-xs text-brand-muted leading-relaxed">
+                  <strong className="text-brand-dark block mb-1">High-Voltage System Service</strong>
+                  Hands-on inspection of orange HV harnesses, interlocks, and power electronics.
+                </figcaption>
+              </figure>
+            </div>
           </div>
         </section>
 

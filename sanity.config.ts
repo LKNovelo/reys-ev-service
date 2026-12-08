@@ -3,6 +3,9 @@ import { structureTool } from "sanity/structure";
 import { visionTool }    from "@sanity/vision";
 import { schemaTypes }   from "./src/sanity/schema";
 
+const SINGLETON_TYPES = new Set(["siteSettings"]);
+const SINGLETON_ACTIONS = new Set(["publish", "discardChanges", "restore"]);
+
 export default defineConfig({
   name:      "rays-ev-service",
   title:     "Ray's EV Service",
@@ -16,6 +19,15 @@ export default defineConfig({
         S.list()
           .title("Content")
           .items([
+            S.listItem()
+              .title("Site Settings")
+              .id("siteSettings")
+              .child(
+                S.document()
+                  .schemaType("siteSettings")
+                  .documentId("siteSettings")
+              ),
+            S.divider(),
             S.listItem().title("Services & Pricing").child(
               S.documentTypeList("service").title("Services")
             ),
@@ -27,8 +39,19 @@ export default defineConfig({
             ),
           ]),
     }),
-    visionTool(),
+    ...(process.env.NODE_ENV === "development" ? [visionTool()] : []),
   ],
 
-  schema: { types: schemaTypes },
+  schema: {
+    types: schemaTypes,
+    templates: (templates) =>
+      templates.filter(({ schemaType }) => !SINGLETON_TYPES.has(schemaType)),
+  },
+
+  document: {
+    actions: (input, context) =>
+      SINGLETON_TYPES.has(context.schemaType)
+        ? input.filter(({ action }) => action && SINGLETON_ACTIONS.has(action))
+        : input,
+  },
 });

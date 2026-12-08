@@ -7,9 +7,8 @@
  * city-specific substance. If you add a city and can't fill these fields with
  * something true and particular to it, don't add the city.
  *
- * `rayNote` is a placeholder in every entry. Replace each one with a real job
- * Ray actually did in that city — that single paragraph is what makes the page
- * defensible and is also the part an AI assistant is most likely to quote.
+ * `rayNote` is optional; when populated with a real job Ray did in that city,
+ * the "From the field" section renders automatically.
  *
  * Distance and fee are NOT stored here. They're computed at render time from
  * serviceArea.ts, so they can never drift from the coverage map.
@@ -18,13 +17,19 @@
 export interface ServiceAreaCity {
   slug: string;
   name: string;
-  /** County, for copy and structured data. */
+  /** Distinguishes individual city pages from multi-city regional hubs. */
+  kind?: "city" | "region";
+  /** Schema.org areaServed type for regional hubs (defaults to "City"). */
+  schemaAreaType?: "City" | "AdministrativeArea" | "Place";
+  /** County or counties, for copy and structured data. */
   county: string;
   lat: number;
   lng: number;
-  /** Meta description. Must be distinct per city. */
+  /** Optional list of notable cities covered (used on regional hub pages). */
+  citiesCovered?: string[];
+  /** Meta description. Must be distinct per page. */
   metaDescription: string;
-  /** Opening paragraph — lead with something true about this city. */
+  /** Opening paragraph — lead with something true about this area. */
   intro: string;
   /** How Ray physically gets there from the Eastvale service-area center. */
   route: string;
@@ -32,9 +37,9 @@ export interface ServiceAreaCity {
   localContext: string;
   /** Jobs weighted toward what this area actually calls about. */
   commonJobs: { title: string; detail: string }[];
-  /** REPLACE with a real job from this city. */
-  rayNote: string;
-  /** Slugs of neighbouring city pages, for internal linking. */
+  /** Optional real job note from this area. */
+  rayNote?: string;
+  /** Slugs of neighbouring city/region pages, for internal linking. */
   nearby: string[];
   faqs: { q: string; a: string }[];
 }
@@ -71,8 +76,6 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Commuter mileage means the bumper-to-bumper window closes on miles, not years — often well before four years are up.",
       },
     ],
-    rayNote:
-      "REPLACE ME — a real Riverside job. What was the car, what was the fault, what did the scan show, how did it end?",
     nearby: ["corona", "ontario"],
     faqs: [
       {
@@ -116,8 +119,6 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Full Service Mode Plus scan, written findings, and a repair recommendation with no obligation.",
       },
     ],
-    rayNote:
-      "REPLACE ME — a real Corona job. Local specificity is what makes this page worth ranking.",
     nearby: ["riverside", "chino-hills"],
     faqs: [
       {
@@ -161,8 +162,6 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Onboard charger, charge port, and DC-DC circuit diagnosis.",
       },
     ],
-    rayNote:
-      "REPLACE ME — a real Ontario job. The airport 12V scenario would be a strong one if you've done it.",
     nearby: ["chino-hills", "riverside"],
     faqs: [
       {
@@ -206,8 +205,6 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Full Toolbox 3 scan, battery degradation assessment, and fault history before you buy a used Tesla.",
       },
     ],
-    rayNote:
-      "REPLACE ME — a real Chino Hills job.",
     nearby: ["ontario", "corona"],
     faqs: [
       {
@@ -251,8 +248,6 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Full Service Mode Plus scan without giving up the car to a service center for a week.",
       },
     ],
-    rayNote:
-      "REPLACE ME — a real Anaheim job. A pre-purchase inspection that saved someone from a bad buy would land well here.",
     nearby: ["irvine", "corona"],
     faqs: [
       {
@@ -296,9 +291,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Battery health and fault history on used cars before money changes hands.",
       },
     ],
-    rayNote:
-      "REPLACE ME — a real Irvine job.",
-    nearby: ["anaheim", "corona"],
+    nearby: ["anaheim", "corona", "orange-county"],
     faqs: [
       {
         q: "Can you work in an apartment or office subterranean garage?",
@@ -310,7 +303,261 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       },
     ],
   },
+
+  /* ── Regional hubs ─────────────────────────────────────────────────────── */
+  {
+    slug: "inland-empire",
+    name: "the Inland Empire",
+    kind: "region",
+    schemaAreaType: "Place",
+    county: "Riverside & San Bernardino Counties",
+    lat: 33.9779,
+    lng: -117.5542,
+    citiesCovered: [
+      "Eastvale",
+      "Corona",
+      "Norco",
+      "Riverside",
+      "Ontario",
+      "Chino",
+      "Chino Hills",
+      "Rancho Cucamonga",
+      "Upland",
+      "Fontana",
+      "Redlands",
+      "Moreno Valley",
+      "Murrieta",
+      "Temecula",
+    ],
+    metaDescription:
+      "Mobile Tesla diagnostics and repair across the Inland Empire — Corona, Eastvale, Riverside, Ontario, Rancho Cucamonga, and Temecula. Toolbox 3 access, veteran-owned.",
+    intro:
+      "The Inland Empire is home base for Ray's EV Service. Based in Eastvale, Ray covers Riverside and San Bernardino counties daily — bringing licensed Tesla Toolbox 3 diagnostics, inspections, and selected repairs straight to your driveway or workplace.",
+    route:
+      "From the Eastvale service-area center near the 15 and 60 interchange, most core IE cities (Corona, Norco, Ontario, Chino Hills, Riverside, Rancho Cucamonga, and Fontana) sit inside the 20-mile $0 service-area band. Outlying areas like Redlands, Menifee, Murrieta, and Temecula run straight down the 15 or east on the 10 in the 21–40 mile band.",
+    localContext:
+      "Inland Empire Teslas face two consistent stressors: triple-digit summer heat from June through September and heavy freeway commuting on the 91, 15, 60, and 10. High ambient heat shortens 12V/16V low-voltage battery life and exposes marginal HVAC refrigerant charges, while 20,000+ mile commute years burn through the 50,000-mile bumper-to-bumper warranty quickly.",
+    commonJobs: [
+      {
+        title: "Same-day 12V / 16V battery service",
+        detail:
+          "Heat-stressed low-voltage batteries fail abruptly in IE summers. Core IE locations often qualify for same-day mobile replacement.",
+      },
+      {
+        title: "HVAC tune-ups & refrigerant diagnostics",
+        detail:
+          "EPA Section 609 certified cooling-performance testing, leak checks, and refrigerant service before peak summer heat.",
+      },
+      {
+        title: "Pre-warranty & pre-purchase inspections",
+        detail:
+          "Full Service Mode Plus and Toolbox 3 inspection with written findings before 50k miles or before buying a used Tesla.",
+      },
+    ],
+    nearby: ["corona", "riverside", "ontario", "chino-hills", "orange-county"],
+    faqs: [
+      {
+        q: "Which Inland Empire cities have no service-area fee?",
+        a: "Any address within 20 straight-line miles of 12571 Limonite Ave in Eastvale has no service-area fee — including Corona, Eastvale, Norco, Jurupa Valley, Riverside, Ontario, Chino, Chino Hills, Rancho Cucamonga, Upland, and Fontana.",
+      },
+      {
+        q: "Do you serve Temecula, Murrieta, and Redlands?",
+        a: "Yes. Redlands, Moreno Valley, Perris, Lake Elsinore, Menifee, Murrieta, and Temecula are all within regular coverage — typically in the 21–40 mile ($25) or 41–60 mile ($50) band depending on exact address.",
+      },
+    ],
+  },
+  {
+    slug: "orange-county",
+    name: "Orange County",
+    kind: "region",
+    schemaAreaType: "AdministrativeArea",
+    county: "Orange County",
+    lat: 33.7455,
+    lng: -117.8677,
+    citiesCovered: [
+      "Yorba Linda",
+      "Brea",
+      "Fullerton",
+      "Anaheim",
+      "Orange",
+      "Tustin",
+      "Santa Ana",
+      "Irvine",
+      "Costa Mesa",
+      "Newport Beach",
+      "Huntington Beach",
+      "Mission Viejo",
+      "Lake Forest",
+      "San Clemente",
+    ],
+    metaDescription:
+      "Mobile Tesla diagnostics, inspections, and repair across Orange County — Anaheim, Irvine, Yorba Linda, Newport Beach, and Mission Viejo. Veteran-owned.",
+    intro:
+      "Orange County is one of Ray's most active regular routes. Whether your Tesla is parked at home in Yorba Linda or Mission Viejo, or at an office park in Irvine or Costa Mesa, Ray performs on-site Toolbox 3 diagnostics without a multi-week service-center wait.",
+    route:
+      "Direct access west on the 91 into North OC (Yorba Linda, Brea, Fullerton, Anaheim), south on the 55 or 241 toll road into Central and South OC (Orange, Tustin, Irvine, Costa Mesa, Lake Forest, Mission Viejo). Most of North and Central OC falls in the 21–40 mile ($25) band.",
+    localContext:
+      "Orange County has one of the highest concentrations of Teslas in the country, with an active used-EV market, frequent lease turn-ins, and dense apartment or corporate parking structures. Owners here frequently call for pre-purchase inspections before buying privately, warranty-window inspections before 50,000 miles, and on-site fault diagnosis to avoid losing their car for days.",
+    commonJobs: [
+      {
+        title: "Pre-purchase Tesla inspections",
+        detail:
+          "On-site Toolbox 3 fault history, battery state-of-health review, and written purchase report at the seller's driveway or dealership lot.",
+      },
+      {
+        title: "Warranty-expiration inspections",
+        detail:
+          "Independent documentation of covered defects before the 4-year / 50,000-mile basic warranty or lease window closes.",
+      },
+      {
+        title: "On-site diagnostics & 12V service",
+        detail:
+          "Fault-code troubleshooting, charging issues, and low-voltage battery replacement without a tow truck.",
+      },
+    ],
+    nearby: ["anaheim", "irvine", "inland-empire", "los-angeles-county"],
+    faqs: [
+      {
+        q: "What is the service-area fee for Orange County?",
+        a: "Most of North and Central Orange County (including Yorba Linda, Anaheim, Fullerton, Orange, Tustin, Irvine, and Costa Mesa) is in the 21–40 mile band ($25). Parts of South OC such as San Clemente fall in the 41–60 mile band ($50). You can also meet Ray in Eastvale by appointment for $0 travel fee.",
+      },
+      {
+        q: "Can you inspect a used Tesla at a seller's home or dealer lot in OC?",
+        a: "Yes. Ray regularly meets buyers or coordinates directly with sellers across Orange County for pre-purchase inspections and delivers a written report the same day.",
+      },
+    ],
+  },
+  {
+    slug: "los-angeles-county",
+    name: "Los Angeles County",
+    kind: "region",
+    schemaAreaType: "AdministrativeArea",
+    county: "Los Angeles County",
+    lat: 34.0522,
+    lng: -118.2437,
+    citiesCovered: [
+      "Los Angeles",
+      "Pasadena",
+      "Glendale",
+      "Burbank",
+      "Whittier",
+      "Downey",
+      "Long Beach",
+      "Torrance",
+      "Santa Monica",
+      "Culver City",
+      "Sherman Oaks",
+      "Van Nuys",
+      "Woodland Hills",
+      "Santa Clarita",
+    ],
+    metaDescription:
+      "Mobile Tesla diagnostics and repair in Los Angeles County — Pasadena, Long Beach, Downtown LA, Burbank, Torrance, and the Valley. Toolbox 3 access.",
+    intro:
+      "Ray serves Tesla owners throughout Los Angeles County, from the Gateway Cities and Long Beach up through Downtown LA, Pasadena, the South Bay, and the San Fernando Valley. On-site diagnostics let you get clear answers without fighting traffic to a backed-up service center.",
+    route:
+      "West via the 60, 10, or 91/105 corridors depending on the destination and time of day. East LA County and Gateway Cities (Whittier, Downey, Pomona) sit in the 21–40 mile ($25) band; Central LA, Long Beach, Pasadena, Burbank, Torrance, and the Valley sit in the 41–60 mile ($50) band.",
+    localContext:
+      "LA County combines stop-and-go freeway wear, tight urban parking, and long service-center lead times. Owners often call when an alert pops up in a residential garage or workplace lot and towing out of a tight structure is difficult — or when they want an independent second opinion before committing to a major repair quote.",
+    commonJobs: [
+      {
+        title: "Mobile fault diagnosis & second opinions",
+        detail:
+          "Licensed Toolbox 3 and Service Mode Plus scanning at your home or workplace, with written findings and clear next steps.",
+      },
+      {
+        title: "Charging & high-voltage diagnostics",
+        detail:
+          "Charge-port, onboard-charger, and high-voltage alert troubleshooting when the car won't charge reliably.",
+      },
+      {
+        title: "Remote pre-visit triage",
+        detail:
+          "Start with owner-authorized Remote Diagnostics ($75, credited toward eligible on-site work) to confirm scope and parts before dispatch.",
+      },
+    ],
+    nearby: ["san-gabriel-valley", "orange-county", "inland-empire"],
+    faqs: [
+      {
+        q: "What is the service-area fee for Los Angeles County?",
+        a: "East LA County cities (such as Pomona, Whittier, and Downey) are typically in the 21–40 mile band ($25). Central LA, Pasadena, Glendale, Burbank, Long Beach, Torrance, Santa Monica, and most of the San Fernando Valley fall in the 41–60 mile band ($50). Enter your ZIP on the coverage page for an instant estimate.",
+      },
+      {
+        q: "Should I book Remote Diagnostics first if I am farther west in LA?",
+        a: "Often yes. Remote Diagnostics ($75) lets Ray review your vehicle's live alerts via owner-authorized Toolbox 3 access before driving out — confirming whether a mobile visit, specific part, or Tesla warranty claim is the best move.",
+      },
+    ],
+  },
+  {
+    slug: "san-gabriel-valley",
+    name: "the San Gabriel Valley",
+    kind: "region",
+    schemaAreaType: "Place",
+    county: "Los Angeles County",
+    lat: 34.0686,
+    lng: -117.9390,
+    citiesCovered: [
+      "Pomona",
+      "Diamond Bar",
+      "Walnut",
+      "West Covina",
+      "Covina",
+      "Glendora",
+      "San Dimas",
+      "La Verne",
+      "Azusa",
+      "Arcadia",
+      "Monrovia",
+      "Alhambra",
+      "San Gabriel",
+      "Pasadena",
+    ],
+    metaDescription:
+      "Mobile Tesla diagnostics and repair in the San Gabriel Valley — Pomona, Diamond Bar, West Covina, Arcadia, Glendora, and Pasadena. Veteran-owned.",
+    intro:
+      "The San Gabriel Valley sits right across the county line from Eastvale, making it one of the easiest LA County corridors for Ray to reach. From Diamond Bar and Walnut through West Covina, Glendora, Arcadia, and Pasadena, diagnostics happen right in your driveway.",
+    route:
+      "West from Eastvale on the 60 or north-west on the 71 to the 10 and 210 corridors. Eastern SGV cities (Pomona, Diamond Bar, Walnut, San Dimas, La Verne) are right at the edge of the 20-mile band ($0–$25), and central/western SGV (West Covina, Glendora, Arcadia, Pasadena) sits cleanly in the 21–40 mile ($25) band.",
+    localContext:
+      "San Gabriel Valley Tesla owners mix daily 10/60/210 freeway commutes with foothill grades and summer valley heat. Common calls range from pre-purchase inspections on used Model 3 and Model Y vehicles to summer HVAC performance drops, 12V battery replacements, and charging-system faults.",
+    commonJobs: [
+      {
+        title: "EV diagnostics & alert troubleshooting",
+        detail:
+          "Full Service Mode Plus and Toolbox 3 fault review at your home or office, with written findings.",
+      },
+      {
+        title: "12V/16V low-voltage battery replacement",
+        detail:
+          "On-site testing and replacement when a low-voltage warning appears or the vehicle won't wake.",
+      },
+      {
+        title: "HVAC tune-up & pre-purchase inspections",
+        detail:
+          "Certified A/C performance testing for foothill/valley heat, plus thorough inspections before buying a used Tesla.",
+      },
+    ],
+    nearby: ["chino-hills", "ontario", "los-angeles-county", "inland-empire"],
+    faqs: [
+      {
+        q: "What is the service-area fee for the San Gabriel Valley?",
+        a: "Eastern SGV communities closest to Eastvale (parts of Pomona, Diamond Bar, and Walnut) can fall within 20 miles ($0 fee), while West Covina, Covina, Glendora, Arcadia, Monrovia, Alhambra, and Pasadena are in the 21–40 mile band ($25). Exact fees are confirmed before dispatch.",
+      },
+      {
+        q: "Do you work in residential driveways and foothill neighborhoods?",
+        a: "Yes — as long as there is a safe, level spot to park and work alongside the vehicle. Let Ray know if your street has tight parking or a steep incline when booking.",
+      },
+    ],
+  },
 ];
+
+export const SERVICE_AREA_CITIES_ONLY = SERVICE_AREA_CITIES_CONTENT.filter(
+  (item) => item.kind !== "region"
+);
+
+export const SERVICE_AREA_REGIONS_ONLY = SERVICE_AREA_CITIES_CONTENT.filter(
+  (item) => item.kind === "region"
+);
 
 export function getCity(slug: string) {
   return SERVICE_AREA_CITIES_CONTENT.find((c) => c.slug === slug);

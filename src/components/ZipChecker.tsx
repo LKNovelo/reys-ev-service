@@ -9,6 +9,11 @@ import {
   SERVICE_AREA_CENTER,
   SERVICE_RINGS,
 } from "@/lib/serviceArea";
+import socalZipsData from "@/lib/socalZips.json";
+import { BUSINESS } from "@/lib/siteConfig";
+
+const SOCAL_ZIPS = socalZipsData as unknown as Record<string, [number, number]>;
+const FALLBACK_TIMEOUT_MS = 5000;
 
 type ServiceRing = (typeof SERVICE_RINGS)[number];
 
@@ -23,6 +28,25 @@ interface ZipCheckerProps {
   showCoverageLink?: boolean;
 }
 
+function buildResult(latitude: number, longitude: number): CoverageResult {
+  const distanceMiles = distanceFromServiceCenter(latitude, longitude);
+  const ring = getServiceRing(distanceMiles);
+
+  if (!ring) {
+    return {
+      ring: null,
+      distanceMiles,
+      message: `This ZIP code is about ${Math.round(distanceMiles)} miles from our Eastvale service-area center and outside our regular 100-mile coverage. Call Ray—availability may vary by job and schedule.`,
+    };
+  }
+
+  return {
+    ring,
+    distanceMiles,
+    message: `This ZIP code is about ${Math.round(distanceMiles)} miles from our Eastvale service-area center. Your estimated fee is ${formatServiceAreaFee(ring.fee).toLowerCase()}.`,
+  };
+}
+
 export default function ZipChecker({ compact = false, showCoverageLink = false }: ZipCheckerProps) {
   const [zip, setZip] = useState("");
   const [result, setResult] = useState<CoverageResult | null>(null);
@@ -35,12 +59,24 @@ export default function ZipChecker({ compact = false, showCoverageLink = false }
       return;
     }
 
+    // Instant local lookup for Southern California ZIP codes (zero network latency).
+    const localCoords = SOCAL_ZIPS[cleaned];
+    if (localCoords) {
+      setResult(buildResult(localCoords[0], localCoords[1]));
+      return;
+    }
+
+    // Timed fallback for non-SoCal US ZIP codes.
     setChecking(true);
     setResult(null);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), FALLBACK_TIMEOUT_MS);
 
     try {
       const response = await fetch(`https://api.zippopotam.us/us/${cleaned}`, {
         headers: { Accept: "application/json" },
+        signal: controller.signal,
       });
       if (!response.ok) throw new Error("ZIP code not found");
 
@@ -53,34 +89,23 @@ export default function ZipChecker({ compact = false, showCoverageLink = false }
         throw new Error("ZIP code coordinates unavailable");
       }
 
-      const distanceMiles = distanceFromServiceCenter(latitude, longitude);
-      const ring = getServiceRing(distanceMiles);
-
-      if (!ring) {
-        setResult({
-          ring: null,
-          distanceMiles,
-          message: `This ZIP code is about ${Math.round(distanceMiles)} miles from our Eastvale service-area center and outside our regular 100-mile coverage. Call Ray—availability may vary by job and schedule.`,
-        });
-      } else {
-        setResult({
-          ring,
-          distanceMiles,
-          message: `This ZIP code is about ${Math.round(distanceMiles)} miles from our Eastvale service-area center. Your estimated fee is ${formatServiceAreaFee(ring.fee).toLowerCase()}.`,
-        });
-      }
+      setResult(buildResult(latitude, longitude));
     } catch {
       setResult({
         ring: null,
-        message: "We couldn’t calculate this ZIP code right now. Call or text (951) 622-6222 and Ray will confirm the fee.",
+        message: `We couldn’t calculate this ZIP code right now. Call or text ${BUSINESS.phoneDisplay} and Ray will confirm the fee.`,
       });
     } finally {
+      window.clearTimeout(timeoutId);
       setChecking(false);
     }
   }
 
   function handleKeyDown(event: React.KeyboardEvent) {
-    if (event.key === "Enter" && !checking) void handleCheck();
+    if (event.key === "Enter" && !checking) {
+      event.preventDefault();
+      void handleCheck();
+    }
   }
 
   return (
@@ -99,21 +124,21 @@ export default function ZipChecker({ compact = false, showCoverageLink = false }
             setResult(null);
           }}
           onKeyDown={handleKeyDown}
-          className="font-body border border-brand-border rounded-lg px-4 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-green w-44"
+          className="font-body border border-brand-border rounded-lg px-4 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 w-44 bg-white"
         />
         <button
           type="button"
           onClick={() => void handleCheck()}
           disabled={checking}
-          className="font-body font-semibold text-sm bg-brand-green text-white px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors disabled:opacity-60"
+          className="font-body font-semibold text-sm bg-brand-green text-white px-5 py-2.5 rounded-lg hover:bg-brand-green-dk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 focus-visible:ring-offset-2 transition-colors disabled:opacity-60"
         >
           {checking ? "Checking…" : "Check coverage"}
         </button>
         {!compact && (
           <>
             <span className="font-body text-brand-muted text-sm">or</span>
-            <a href="tel:+19516226222" className="font-body font-semibold text-brand-green text-sm hover:underline">
-              (951) 622-6222
+            <a href={BUSINESS.phoneHref} className="font-body font-semibold text-brand-green text-sm hover:underline">
+              {BUSINESS.phoneDisplay}
             </a>
           </>
         )}
@@ -146,7 +171,7 @@ export default function ZipChecker({ compact = false, showCoverageLink = false }
           </div>
           <p className="font-body text-sm text-brand-dark leading-relaxed">{result.message}</p>
           {result.ring && (
-            <p className="font-body text-[11px] text-brand-muted mt-1">
+            <p className="font-body text-[11px] text-[#374151] mt-1">
               Estimate based on the ZIP-code center; the service address is confirmed before dispatch from {SERVICE_AREA_CENTER.address}.
             </p>
           )}

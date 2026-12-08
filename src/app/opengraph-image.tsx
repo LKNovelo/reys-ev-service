@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { BUSINESS } from "@/lib/siteConfig";
 
 export const runtime = "edge";
 export const alt = "Ray's EV Service — Mobile Tesla Repair in Southern California";
@@ -82,7 +83,7 @@ export default async function OpengraphImage() {
               borderRadius: 12,
             }}
           >
-            (951) 622-6222
+            {BUSINESS.phoneDisplay}
           </div>
         </div>
       </div>

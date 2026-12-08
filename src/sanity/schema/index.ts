@@ -1,5 +1,6 @@
-import { serviceSchema  } from "./service";
-import { blogPostSchema } from "./blogPost";
-import { gearSchema     } from "./gear";
+import { serviceSchema      } from "./service";
+import { blogPostSchema     } from "./blogPost";
+import { gearSchema         } from "./gear";
+import { siteSettingsSchema } from "./siteSettings";
 
-export const schemaTypes = [serviceSchema, blogPostSchema, gearSchema];
+export const schemaTypes = [siteSettingsSchema, serviceSchema, blogPostSchema, gearSchema];

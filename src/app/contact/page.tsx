@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import Nav    from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ContactForm from "@/components/ContactForm";
+import { sanityFetch } from "@/lib/sanity";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/siteConfig";
+import { fetchSiteSettings } from "@/lib/siteSettings";
 import JsonLd, { faqSchema } from "@/components/JsonLd";
 
 export const metadata: Metadata = pageMeta({
@@ -18,29 +21,36 @@ const faq = [
   { q: "How do I pay?", a: "Card, cash, and Venmo are accepted on site. The diagnostic fee is due when service is performed. Parts and repair labor are quoted before authorization." },
 ];
 
-export default function ContactPage() {
+const SERVICE_TITLES_QUERY = `*[_type == "service"] | order(order asc).title`;
+
+export default async function ContactPage() {
+  const [serviceTitles, settings] = await Promise.all([
+    sanityFetch<string[]>(SERVICE_TITLES_QUERY, {}, []),
+    fetchSiteSettings(),
+  ]);
+
   return (
     <>
       <JsonLd data={faqSchema(faq)} />
       <Nav />
-      <main>
+      <main id="main-content">
         {/* Hero */}
         <div className="bg-brand-green-dk px-5 py-14">
           <div className="max-w-4xl mx-auto">
-            <span className="section-label text-white/40">Contact Ray</span>
+            <span className="section-label text-white/80">Contact Ray</span>
             <h1 className="font-display font-semibold text-white text-4xl sm:text-5xl tracking-wide mb-4">
               Book a Visit or Ask About a Tesla Problem
             </h1>
-            <p className="font-body text-white/65 text-lg leading-relaxed max-w-xl mb-6">
+            <p className="font-body text-white/85 text-lg leading-relaxed max-w-xl mb-6">
               Call, text, email, or use the form below. Ray typically responds within one to two business hours. If the vehicle is stranded or unsafe to drive, call instead of waiting for the form.
             </p>
             <div className="flex flex-wrap items-center gap-6">
-              <a href="tel:+19516226222" className="font-body font-semibold text-brand-amber text-base hover:underline">
-                (951) 622-6222 — call or text
+              <a href={settings.phoneHref} className="font-body font-semibold text-brand-amber text-base hover:underline">
+                {settings.phoneDisplay} — call or text
               </a>
-              <span className="text-white/30">·</span>
-              <a href="mailto:RaysEVService@gmail.com" className="font-body font-semibold text-white/70 text-base hover:text-white transition-colors">
-                RaysEVService@gmail.com
+              <span className="text-white/60" aria-hidden="true">·</span>
+              <a href={settings.emailHref} className="font-body font-semibold text-white/85 text-base hover:text-white transition-colors">
+                {settings.email}
               </a>
             </div>
           </div>
@@ -55,12 +65,21 @@ export default function ContactPage() {
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-2">
               Tell Ray About the Vehicle
             </h2>
-            <p className="font-body text-brand-muted text-sm mb-8 max-w-lg leading-relaxed">
+            <p className="font-body text-brand-muted text-sm mb-2 max-w-lg leading-relaxed">
               Plain language is fine. Include the model, year, exact location, when the problem started,
               and the full alert text when possible.
             </p>
+            <p className="font-body text-xs text-brand-dark font-medium mb-8">
+              Vehicles serviced: Tesla Model S, 3, X, Y, Cybertruck, and other EV makes.
+            </p>
 
-            <ContactForm />
+            <Suspense
+              fallback={
+                <div className="h-96 rounded-card bg-brand-surface border border-brand-border animate-pulse" />
+              }
+            >
+              <ContactForm serviceTitles={serviceTitles} />
+            </Suspense>
           </div>
 
           {/* Info sidebar */}
@@ -70,9 +89,9 @@ export default function ContactPage() {
             <div className="bg-white rounded-card border border-brand-border p-5">
               <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide mb-4">Reach Ray Directly</h3>
               {[
-                { label: "Call or text", value: "(951) 622-6222", sub: "Ray answers — not a call center", href: "tel:+19516226222", bg: "bg-brand-green-lt" },
-                { label: "Email", value: "RaysEVService@gmail.com", sub: "Good for non-urgent questions", href: "mailto:RaysEVService@gmail.com", bg: "bg-brand-blue-lt" },
-                { label: "Text fault codes", value: "(951) 622-6222", sub: "We'll pre-screen before dispatch", href: "tel:+19516226222", bg: "bg-amber-50" },
+                { label: "Call or text", value: settings.phoneDisplay, sub: "Ray answers — not a call center", href: settings.phoneHref, bg: "bg-brand-green-lt" },
+                { label: "Email", value: settings.email, sub: "Good for non-urgent questions", href: settings.emailHref, bg: "bg-brand-blue-lt" },
+                { label: "Text fault codes", value: settings.phoneDisplay, sub: "We'll pre-screen before dispatch", href: settings.phoneHref, bg: "bg-amber-50" },
               ].map(({ label, value, sub, href, bg }) => (
                 <a key={label} href={href} className={`flex items-center gap-3 py-3 border-b border-brand-border last:border-0 hover:opacity-80 transition-opacity`}>
                   <div className={`w-9 h-9 rounded-lg ${bg} shrink-0`} />
@@ -97,9 +116,9 @@ export default function ContactPage() {
             <div className="bg-white rounded-card border border-brand-border p-5">
               <h3 className="font-display font-semibold text-brand-dark text-base tracking-wide mb-3">Availability</h3>
               {[
-                { day: "Mon – Fri", time: "9:00 AM – 5:00 PM" },
-                { day: "Saturday", time: "By appointment" },
-                { day: "Sunday",   time: "By appointment" },
+                { day: "Mon – Fri", time: settings.hoursWeekday },
+                { day: "Saturday", time: settings.hoursWeekend },
+                { day: "Sunday",   time: settings.hoursWeekend },
               ].map(({ day, time }) => (
                 <div key={day} className="flex justify-between py-2 border-b border-brand-border last:border-0 text-sm">
                   <span className="font-body text-brand-muted">{day}</span>
@@ -107,7 +126,7 @@ export default function ContactPage() {
                 </div>
               ))}
               <p className="font-body text-xs text-brand-muted mt-3 leading-relaxed">
-                Appointments outside 9:00 AM–5:00 PM include a flat $50 Extended Service Hours fee.
+                {settings.extendedHoursNote}
               </p>
             </div>
           </div>
@@ -120,7 +139,7 @@ export default function ContactPage() {
             <div className="border border-brand-border rounded-card overflow-hidden">
               {faq.map(({ q, a }, i) => (
                 <div key={q} className={`bg-white p-5 ${i < faq.length - 1 ? "border-b border-brand-border" : ""}`}>
-                  <p className="font-body font-semibold text-brand-dark text-sm mb-2">{q}</p>
+                  <h3 className="font-display font-semibold text-brand-dark text-base tracking-wide mb-2">{q}</h3>
                   <p className="font-body text-brand-muted text-sm leading-relaxed">{a}</p>
                 </div>
               ))}

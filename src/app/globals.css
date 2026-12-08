@@ -29,15 +29,17 @@ h1, h2, h3, h4 {
 }
 
 /* ── Section utility ── */
-.section-label {
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 0.65rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: block;
-  margin-bottom: 0.5rem;
+@layer components {
+  .section-label {
+    font-family: var(--font-body), system-ui, sans-serif;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 0.5rem;
+  }
 }
 
 /* ── Divider ── */

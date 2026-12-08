@@ -1,25 +1,32 @@
 #!/usr/bin/env node
 /**
- * Seed blog posts from static blogData.ts into Sanity.
+ * WARNING: HISTORICAL SEED SCRIPT — DO NOT RUN AGAINST LIVE EDITED POSTS.
+ * The seeded draft copy below contains unverified placeholder technical claims
+ * (e.g. incorrect HV pack voltage, warranty mileages, TPMS/idle-fee details,
+ * and broken Tesla support URLs). Review and rewrite all content in Sanity Studio.
  *
  * Usage:
- *   SANITY_TOKEN=<your-write-token> node scripts/seed-blog-posts.mjs
+ *   NEXT_PUBLIC_SANITY_PROJECT_ID=<project-id> SANITY_TOKEN=<your-write-token> node scripts/seed-blog-posts.mjs
  *
  * Requires a Sanity API token with write ("Editor" or "Deploy Studio") permissions.
- * Generate one at: https://www.sanity.io/manage/project/jw1qtqhf/api#tokens
  */
 
 import { createClient } from "@sanity/client";
 import crypto from "crypto";
 
-const PROJECT_ID = "jw1qtqhf";
-const DATASET = "production";
-const TOKEN = process.env.SANITY_TOKEN;
+const PROJECT_ID = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID?.trim();
+const DATASET = process.env.NEXT_PUBLIC_SANITY_DATASET?.trim() || "production";
+const TOKEN = process.env.SANITY_TOKEN?.trim();
+
+if (!PROJECT_ID) {
+  console.error("❌  Missing NEXT_PUBLIC_SANITY_PROJECT_ID env var.");
+  process.exit(1);
+}
 
 if (!TOKEN) {
   console.error("❌  Missing SANITY_TOKEN env var.");
-  console.error("   Generate a token at: https://www.sanity.io/manage/project/jw1qtqhf/api#tokens");
-  console.error("   Then run: SANITY_TOKEN=<token> node scripts/seed-blog-posts.mjs");
+  console.error(`   Generate a token at: https://www.sanity.io/manage/project/${PROJECT_ID}/api#tokens`);
+  console.error("   Then run: NEXT_PUBLIC_SANITY_PROJECT_ID=<id> SANITY_TOKEN=<token> node scripts/seed-blog-posts.mjs");
   process.exit(1);
 }
 

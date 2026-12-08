@@ -8,7 +8,7 @@ import JsonLd, {
   breadcrumbSchema,
   cityServiceSchema,
 } from "@/components/JsonLd";
-import { SITE_URL } from "@/lib/siteConfig";
+import { BUSINESS, SITE_URL } from "@/lib/siteConfig";
 import {
   SERVICE_AREA_CITIES_CONTENT,
   getCity,
@@ -36,7 +36,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const city = getCity(slug);
   if (!city) return { title: "Service area not found" };
 
-  const title = `Mobile Tesla Repair in ${city.name}, CA`;
+  const title =
+    city.kind === "region"
+      ? `Mobile Tesla Repair in ${city.name}`
+      : `Mobile Tesla Repair in ${city.name}, CA`;
   return {
     title,
     description: city.metaDescription,
@@ -62,6 +65,8 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
   const city = getCity(slug);
   if (!city) notFound();
 
+  const displayName = city.name.charAt(0).toUpperCase() + city.name.slice(1);
+
   // Computed, never stored — always consistent with the coverage map.
   const miles = distanceFromServiceCenter(city.lat, city.lng);
   const ring = getServiceRing(miles);
@@ -76,11 +81,12 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
     <>
       <JsonLd
         data={cityServiceSchema({
-          cityName: city.name,
+          cityName: displayName,
           slug: city.slug,
           description: city.metaDescription,
           lat: city.lat,
           lng: city.lng,
+          areaType: city.schemaAreaType ?? "City",
         })}
       />
       <JsonLd data={faqSchema(city.faqs)} />
@@ -88,12 +94,12 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
         data={breadcrumbSchema([
           { name: "Home", path: "/" },
           { name: "Coverage", path: "/coverage" },
-          { name: city.name, path: `/service-area/${city.slug}` },
+          { name: displayName, path: `/service-area/${city.slug}` },
         ])}
       />
 
       <Nav />
-      <main>
+      <main id="main-content">
         {/* Hero */}
         <div className="bg-brand-surface border-b border-brand-border px-5 py-14">
           <div className="max-w-4xl mx-auto">
@@ -103,7 +109,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
                 <li aria-hidden="true">›</li>
                 <li><Link href="/coverage" className="hover:text-brand-green">Coverage</Link></li>
                 <li aria-hidden="true">›</li>
-                <li className="text-brand-dark">{city.name}</li>
+                <li aria-current="page" className="text-brand-dark">{displayName}</li>
               </ol>
             </nav>
 
@@ -145,10 +151,10 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
 
             <div className="flex flex-wrap gap-3">
               <a
-                href="tel:+19516226222"
+                href={BUSINESS.phoneHref}
                 className="bg-brand-amber text-brand-dark font-body font-semibold text-sm px-6 py-3.5 rounded-lg hover:brightness-95 transition-all"
               >
-                Call (951) 622-6222
+                Call {BUSINESS.phoneDisplay}
               </a>
               <Link
                 href="/contact"
@@ -175,13 +181,32 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
             <div>
               <span className="section-label">What we see here</span>
               <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-3">
-                {city.name} specifics
+                {displayName} specifics
               </h2>
               <p className="font-body text-brand-muted text-base leading-relaxed">
                 {city.localContext}
               </p>
             </div>
           </div>
+
+          {city.citiesCovered && city.citiesCovered.length > 0 && (
+            <div className="max-w-4xl mx-auto mt-10 pt-8 border-t border-brand-border">
+              <span className="section-label">Cities &amp; Communities Served</span>
+              <h2 className="font-display font-semibold text-brand-dark text-xl tracking-wide mb-4">
+                Communities covered across {city.name}
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {city.citiesCovered.map((c) => (
+                  <span
+                    key={c}
+                    className="font-body text-xs font-semibold bg-brand-surface border border-brand-border text-brand-dark px-3 py-1.5 rounded-full"
+                  >
+                    {c}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Common jobs */}
@@ -221,7 +246,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
         {ring && ring.fee > 0 && (
           <section className="py-14 px-5 bg-white">
             <div className="max-w-3xl mx-auto border-2 border-brand-green rounded-card p-6 sm:p-8 bg-brand-green-lt">
-              <span className="section-label">Want to skip the ${ring.fee}?</span>
+              <span className="section-label text-[#374151]">Want to skip the ${ring.fee}?</span>
               <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-3">
                 You can come to us instead
               </h2>
@@ -231,41 +256,43 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
                 appointment and the service-area fee doesn&apos;t apply. Same
                 diagnostics, same written report.
               </p>
-              <p className="font-body text-brand-muted text-sm leading-relaxed mb-5">
+              <p className="font-body text-[#374151] text-sm leading-relaxed mb-5">
                 By appointment only — there&apos;s no waiting room or walk-in
                 counter. Call or text to arrange a time.
               </p>
               <a
-                href="tel:+19516226222"
+                href={BUSINESS.phoneHref}
                 className="bg-brand-green text-white font-body font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors inline-block"
               >
-                Call (951) 622-6222
+                Call {BUSINESS.phoneDisplay}
               </a>
             </div>
           </section>
         )}
 
-        {/* Ray's note */}
-        <section className="py-16 px-5 bg-white">
-          <div className="max-w-3xl mx-auto">
-            <span className="section-label">From the field</span>
-            <blockquote className="border-l-4 border-brand-amber pl-5 py-1">
-              <p className="font-body text-brand-dark text-lg leading-relaxed italic">
-                {city.rayNote}
-              </p>
-              <footer className="font-body text-brand-muted text-sm mt-3 not-italic">
-                — Ray Novelo, owner
-              </footer>
-            </blockquote>
-          </div>
-        </section>
+        {/* Ray's note — shown only when a real field note is populated */}
+        {city.rayNote?.trim() && (
+          <section className="py-16 px-5 bg-white">
+            <div className="max-w-3xl mx-auto">
+              <span className="section-label">From the field</span>
+              <blockquote className="border-l-4 border-brand-amber pl-5 py-1">
+                <p className="font-body text-brand-dark text-lg leading-relaxed italic">
+                  {city.rayNote}
+                </p>
+                <footer className="font-body text-brand-muted text-sm mt-3 not-italic">
+                  — Ray Novelo, owner
+                </footer>
+              </blockquote>
+            </div>
+          </section>
+        )}
 
         {/* FAQ */}
         <section className="py-16 px-5 bg-brand-surface border-y border-brand-border">
           <div className="max-w-3xl mx-auto">
             <span className="section-label">Common questions</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-8">
-              {city.name} questions
+              {displayName} questions
             </h2>
             <div className="flex flex-col gap-5">
               {city.faqs.map(({ q, a }) => (

@@ -1,17 +1,51 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import ZipChecker from "./ZipChecker";
+import { BUSINESS } from "@/lib/siteConfig";
 
-const serviceOptions = [
-  "Diagnostic",
-  "Repair",
-  "Remote pre-diagnostic",
-  "Pre-purchase inspection",
-  "Not sure — describe it",
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          theme?: "light" | "dark" | "auto";
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        }
+      ) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
+const FALLBACK_SERVICES = [
+  "EV Diagnostics",
+  "Remote Diagnostics",
+  "High Voltage Diagnostics",
+  "Pre-Purchase Inspection",
+  "Basic Warranty Inspection",
+  "Battery & Drivetrain Warranty Inspection",
+  "12V/16V LV Battery Replacement",
+  "HVAC Tune-Up",
 ];
 
-const modelOptions = ["Model 3", "Model Y", "Model S", "Model X", "Not sure"];
+const NOT_SURE_OPTION = "Not sure — describe it";
+
+const modelOptions = [
+  "Model 3",
+  "Model Y",
+  "Model S",
+  "Model X",
+  "Cybertruck",
+  "Other EV",
+  "Not sure",
+];
 
 // Self-reported attribution. This is the only way to see channels analytics
 // can't observe — AI assistants, word of mouth, and people who saw the van.
@@ -25,24 +59,151 @@ const referralOptions = [
   "I'm a returning customer",
   "Somewhere else",
 ];
-const yearOptions = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018];
+
 const contactPrefs = ["Phone call", "Text message", "Email"];
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
+const TURNSTILE_SCRIPT_ID = "cf-turnstile-script";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-export default function ContactForm() {
+interface ContactFormProps {
+  serviceTitles?: string[];
+}
+
+function buildYearOptions(): number[] {
+  const maxYear = Math.max(2027, new Date().getFullYear() + 1);
+  const years: number[] = [];
+  for (let y = maxYear; y >= 2018; y--) {
+    years.push(y);
+  }
+  return years;
+}
+
+export default function ContactForm({ serviceTitles = [] }: ContactFormProps) {
+  const searchParams = useSearchParams();
   const formRef = useRef<HTMLFormElement>(null);
-  const [warrantyChecked, setWarrantyChecked] = useState(false);
-  const [showWarrantyAlert, setShowWarrantyAlert] = useState(false);
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<string | null>(null);
+
+  const serviceOptions = useMemo(() => {
+    const base = serviceTitles.length > 0 ? serviceTitles : FALLBACK_SERVICES;
+    const deduped = Array.from(new Set(base.filter(Boolean)));
+    if (!deduped.includes(NOT_SURE_OPTION)) {
+      deduped.push(NOT_SURE_OPTION);
+    }
+    return deduped;
+  }, [serviceTitles]);
+
+  const yearOptions = useMemo(() => buildYearOptions(), []);
+
+  const matchedQueryService = useMemo(() => {
+    const param = searchParams.get("service")?.trim();
+    if (!param) return null;
+    const lower = param.toLowerCase();
+    return serviceOptions.find((opt) => opt.toLowerCase() === lower) ?? null;
+  }, [searchParams, serviceOptions]);
+
+  const [selectedService, setSelectedService] = useState<string>(
+    () => matchedQueryService ?? serviceOptions[0] ?? NOT_SURE_OPTION
+  );
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    if (matchedQueryService) {
+      setSelectedService(matchedQueryService);
+    }
+  }, [matchedQueryService]);
+
+  // Load and render Cloudflare Turnstile when site key is configured
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || status === "sent") return;
+    const container = turnstileRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+
+    function renderWidget() {
+      if (cancelled || !container || !window.turnstile) return;
+      if (widgetIdRef.current) {
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          // ignore cleanup error
+        }
+        widgetIdRef.current = null;
+      }
+      widgetIdRef.current = window.turnstile.render(container, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "light",
+        callback: (token: string) => setTurnstileToken(token),
+        "expired-callback": () => setTurnstileToken(""),
+        "error-callback": () => setTurnstileToken(""),
+      });
+    }
+
+    if (window.turnstile) {
+      renderWidget();
+    } else {
+      let script = document.getElementById(
+        TURNSTILE_SCRIPT_ID
+      ) as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement("script");
+        script.id = TURNSTILE_SCRIPT_ID;
+        script.src =
+          "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", renderWidget);
+      return () => {
+        cancelled = true;
+        script?.removeEventListener("load", renderWidget);
+        if (widgetIdRef.current && window.turnstile) {
+          try {
+            window.turnstile.remove(widgetIdRef.current);
+          } catch {
+            // ignore
+          }
+          widgetIdRef.current = null;
+        }
+      };
+    }
+
+    return () => {
+      cancelled = true;
+      if (widgetIdRef.current && window.turnstile) {
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          // ignore
+        }
+        widgetIdRef.current = null;
+      }
+    };
+  }, [status]);
+
+  function resetTurnstile() {
+    setTurnstileToken("");
+    if (widgetIdRef.current && window.turnstile) {
+      try {
+        window.turnstile.reset(widgetIdRef.current);
+      } catch {
+        // ignore
+      }
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    // ── Warranty checkbox validation ──
-    if (!warrantyChecked) {
-      setShowWarrantyAlert(true);
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setErrorMsg("Please complete the verification check above before sending.");
+      setStatus("error");
       return;
     }
 
@@ -51,7 +212,7 @@ export default function ContactForm() {
 
     const data = new FormData(form);
     const payload = {
-      service: (data.get("service") as string) || "",
+      service: selectedService || (data.get("service") as string) || "",
       name: (data.get("name") as string) || "",
       phone: (data.get("phone") as string) || "",
       email: (data.get("email") as string) || "",
@@ -63,7 +224,7 @@ export default function ContactForm() {
       contactpref: (data.get("contactpref") as string) || "Phone call",
       referral: (data.get("referral") as string) || "",
       company: (data.get("company") as string) || "", // honeypot
-      warrantyAck: true,
+      turnstileToken,
     };
 
     setStatus("sending");
@@ -79,19 +240,21 @@ export default function ContactForm() {
       if (!res.ok) {
         const { error } = await res.json().catch(() => ({ error: "" }));
         setErrorMsg(
-          error || "Something went wrong. Please call (951) 622-6222."
+          error || `Something went wrong. Please call ${BUSINESS.phoneDisplay}.`
         );
+        resetTurnstile();
         setStatus("error");
         return;
       }
 
       form.reset();
-      setWarrantyChecked(false);
+      setTurnstileToken("");
       setStatus("sent");
     } catch {
       setErrorMsg(
-        "Couldn't reach the server. Please call or text (951) 622-6222."
+        `Couldn't reach the server. Please call or text ${BUSINESS.phoneDisplay}.`
       );
+      resetTurnstile();
       setStatus("error");
     }
   }
@@ -109,14 +272,14 @@ export default function ContactForm() {
         <p className="font-body text-brand-dark text-sm leading-relaxed max-w-md mx-auto mb-5">
           Ray has your details and will follow up to confirm availability and
           scope, typically within one to two business hours. If your
-          Tesla can&apos;t be driven, call directly rather than waiting.
+          vehicle can&apos;t be driven, call directly rather than waiting.
         </p>
         <div className="flex flex-wrap gap-3 justify-center">
           <a
-            href="tel:+19516226222"
+            href={BUSINESS.phoneHref}
             className="font-body font-semibold text-sm bg-brand-green text-white px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors"
           >
-            Call (951) 622-6222
+            Call {BUSINESS.phoneDisplay}
           </a>
           <button
             type="button"
@@ -153,19 +316,26 @@ export default function ContactForm() {
       </div>
 
       {/* Service type */}
-      <div>
-        <label className="font-body text-sm font-semibold text-brand-dark block mb-2">What do you need?</label>
+      <fieldset>
+        <legend className="font-body text-sm font-semibold text-brand-dark block mb-2">What do you need?</legend>
         <div className="flex flex-wrap gap-2">
           {serviceOptions.map((s) => (
             <label key={s} className="font-body text-sm cursor-pointer">
-              <input type="radio" name="service" value={s} className="sr-only peer" defaultChecked={s === "Diagnostic"} />
-              <span className="block px-3.5 py-2 rounded-full border border-brand-border text-brand-muted peer-checked:bg-brand-green peer-checked:text-white peer-checked:border-brand-green transition-all">
+              <input
+                type="radio"
+                name="service"
+                value={s}
+                className="sr-only peer"
+                checked={selectedService === s}
+                onChange={() => setSelectedService(s)}
+              />
+              <span className="block px-3.5 py-2 rounded-full border border-brand-border text-brand-muted peer-checked:bg-brand-green peer-checked:text-white peer-checked:border-brand-green peer-focus-visible:ring-2 peer-focus-visible:ring-brand-green peer-focus-visible:ring-offset-2 transition-all">
                 {s}
               </span>
             </label>
           ))}
         </div>
-      </div>
+      </fieldset>
 
       {/* Name + Phone */}
       <div className="grid sm:grid-cols-2 gap-4">
@@ -176,7 +346,7 @@ export default function ContactForm() {
           <input
             id="name" name="name" type="text" required
             placeholder="Your name"
-            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-green"
+            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40"
           />
         </div>
         <div>
@@ -186,35 +356,23 @@ export default function ContactForm() {
           <input
             id="phone" name="phone" type="tel" required
             placeholder="(555) 000-0000"
-            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-green"
+            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40"
           />
         </div>
-      </div>
-
-      {/* Email */}
-      <div>
-        <label htmlFor="email" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">
-          Email <span className="font-normal text-brand-muted">optional</span>
-        </label>
-        <input
-          id="email" name="email" type="email"
-          placeholder="you@example.com"
-          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-green"
-        />
       </div>
 
       {/* Model + Year */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="model" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">Tesla model</label>
-          <select id="model" name="model" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:border-brand-green bg-white">
+          <label htmlFor="model" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">Vehicle model</label>
+          <select id="model" name="model" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white">
             <option value="">Select model</option>
             {modelOptions.map((m) => <option key={m}>{m}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="year" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">Year</label>
-          <select id="year" name="year" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:border-brand-green bg-white">
+          <select id="year" name="year" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white">
             <option value="">Select year</option>
             {yearOptions.map((y) => <option key={y}>{y}</option>)}
             <option>2017 or earlier</option>
@@ -230,27 +388,8 @@ export default function ContactForm() {
         <input
           id="location" name="location" type="text"
           placeholder="e.g. Anaheim, CA or 92801"
-          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-green"
+          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40"
         />
-      </div>
-
-      {/* Fault codes */}
-      <div className="bg-brand-surface border border-brand-border rounded-card p-4">
-        <p className="font-body text-sm font-semibold text-brand-dark mb-1">
-          Fault codes or alert messages
-          <span className="font-normal text-brand-muted ml-1">— optional but helpful</span>
-        </p>
-        <p className="font-body text-xs text-brand-muted mb-3 leading-relaxed">
-          Find them in the Tesla app under Safety &amp; Security → Service Alerts, or on the touchscreen. Even a partial code helps Ray prepare before arriving.
-        </p>
-        <textarea
-          name="faultcodes" rows={3}
-          placeholder="e.g. BMS_a066, CP_a146, or paste the full alert message..."
-          className="font-mono w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-blue bg-white resize-none"
-        />
-        <p className="font-body text-xs text-brand-muted mt-3 leading-relaxed">
-          Do not send your Tesla password. If remote diagnostics are appropriate, Ray will request owner-authorized access through Tesla using the VIN and Tesla-registered email address.
-        </p>
       </div>
 
       {/* Issue description */}
@@ -261,70 +400,101 @@ export default function ContactForm() {
         <textarea
           id="issue" name="issue" rows={4}
           placeholder="e.g. Car won't charge past 60%, started three weeks ago. No error codes showing but range has dropped noticeably..."
-          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:outline-none focus:border-brand-green resize-none"
+          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 resize-none"
         />
       </div>
 
-      {/* Attribution */}
-      <div>
-        <label htmlFor="referral" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">
-          How did you hear about us? <span className="font-normal text-brand-muted">optional</span>
-        </label>
-        <select
-          id="referral"
-          name="referral"
-          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:outline-none focus:border-brand-green bg-white"
-        >
-          <option value="">Prefer not to say</option>
-          {referralOptions.map((r) => (
-            <option key={r}>{r}</option>
-          ))}
-        </select>
-        <p className="font-body text-xs text-brand-muted mt-1.5 leading-relaxed">
-          Genuinely helpful — it tells Ray where to spend his time.
+      {/* Optional secondary fields — grouped cleanly for faster mobile scanning */}
+      <details className="bg-brand-surface border border-brand-border rounded-card group">
+        <summary className="cursor-pointer list-none px-4 py-3.5 flex items-center justify-between font-body text-sm font-semibold text-brand-dark select-none rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40">
+          <span>
+            Optional details{" "}
+            <span className="font-normal text-brand-muted">
+              — fault codes, email, preferred contact
+            </span>
+          </span>
+          <span className="text-brand-muted text-xs group-open:rotate-180 transition-transform" aria-hidden="true">
+            ▼
+          </span>
+        </summary>
+        <div className="px-4 pb-5 pt-2 flex flex-col gap-5 border-t border-brand-border">
+          {/* Fault codes */}
+          <div>
+            <label htmlFor="faultcodes" className="font-body text-sm font-semibold text-brand-dark block mb-1">
+              Fault codes or alert messages
+            </label>
+            <p className="font-body text-xs text-brand-muted mb-2.5 leading-relaxed">
+              Find them in the Tesla app under Safety &amp; Security → Service Alerts, or on the touchscreen. Even a partial code helps Ray prepare before arriving.
+            </p>
+            <textarea
+              id="faultcodes" name="faultcodes" rows={3}
+              placeholder="e.g. BMS_a066, CP_a146, or paste the full alert message..."
+              className="font-mono w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white resize-none"
+            />
+            <p className="font-body text-xs text-brand-muted mt-2 leading-relaxed">
+              Do not send your Tesla password. If remote diagnostics are appropriate, Ray will request owner-authorized access through Tesla using the VIN and Tesla-registered email address.
+            </p>
+          </div>
+
+          {/* Email */}
+          <div>
+            <label htmlFor="email" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">
+              Email <span className="font-normal text-brand-muted">optional</span>
+            </label>
+            <input
+              id="email" name="email" type="email"
+              placeholder="you@example.com"
+              className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white"
+            />
+          </div>
+
+          {/* Contact pref */}
+          <fieldset>
+            <legend className="font-body text-sm font-semibold text-brand-dark block mb-2">Preferred contact</legend>
+            <div className="flex flex-wrap gap-5">
+              {contactPrefs.map((p) => (
+                <label key={p} className="font-body text-sm text-brand-muted flex items-center gap-2 cursor-pointer">
+                  <input type="radio" name="contactpref" value={p} defaultChecked={p === "Phone call"} className="accent-brand-green focus-visible:ring-2 focus-visible:ring-brand-green/40" />
+                  {p}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {/* Attribution */}
+          <div>
+            <label htmlFor="referral" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">
+              How did you hear about us? <span className="font-normal text-brand-muted">optional</span>
+            </label>
+            <select
+              id="referral"
+              name="referral"
+              className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white"
+            >
+              <option value="">Prefer not to say</option>
+              {referralOptions.map((r) => (
+                <option key={r}>{r}</option>
+              ))}
+            </select>
+            <p className="font-body text-xs text-brand-muted mt-1.5 leading-relaxed">
+              Genuinely helpful — it tells Ray where to spend his time.
+            </p>
+          </div>
+        </div>
+      </details>
+
+      {/* Warranty note — informational callout */}
+      <div className="bg-amber-50 border border-amber-200 rounded-card p-4 flex items-start gap-3">
+        <span className="text-amber-700 text-base shrink-0 mt-0.5" aria-hidden="true">ℹ</span>
+        <p className="font-body text-sm text-brand-dark leading-relaxed">
+          <strong className="font-semibold">Warranty note:</strong> Your vehicle may still have factory warranty coverage. Ray will recommend checking manufacturer coverage before independent paid work when an issue may qualify.
         </p>
       </div>
 
-      {/* Contact pref */}
-      <div>
-        <label className="font-body text-sm font-semibold text-brand-dark block mb-2">Preferred contact</label>
-        <div className="flex gap-5">
-          {contactPrefs.map((p) => (
-            <label key={p} className="font-body text-sm text-brand-muted flex items-center gap-2 cursor-pointer">
-              <input type="radio" name="contactpref" value={p} defaultChecked={p === "Phone call"} className="accent-brand-green" />
-              {p}
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Warranty reminder — REQUIRED */}
-      <div className={`rounded-card p-4 flex items-start gap-3 transition-colors ${
-        showWarrantyAlert && !warrantyChecked
-          ? "bg-red-50 border-2 border-red-400"
-          : "bg-amber-50 border border-amber-200"
-      }`}>
-        <input
-          type="checkbox"
-          id="warranty"
-          className="mt-1 accent-brand-green"
-          checked={warrantyChecked}
-          onChange={(e) => {
-            setWarrantyChecked(e.target.checked);
-            if (e.target.checked) setShowWarrantyAlert(false);
-          }}
-        />
-        <label htmlFor="warranty" className="font-body text-sm text-brand-dark leading-relaxed cursor-pointer">
-          <strong className="font-semibold">Warranty check</strong> — I understand that my vehicle may still have Tesla warranty coverage. Ray will recommend checking that coverage before independent paid work when the issue may qualify.
-        </label>
-      </div>
-
-      {showWarrantyAlert && !warrantyChecked && (
-        <div className="bg-red-50 border border-red-300 rounded-lg px-4 py-3 flex items-start gap-2">
-          <span className="text-red-500 shrink-0 mt-0.5">!</span>
-          <p className="font-body text-sm text-red-700 leading-relaxed">
-            Please read and check the warranty acknowledgment above before submitting. This ensures you&apos;ve considered whether your Tesla&apos;s factory warranty may cover the issue.
-          </p>
+      {/* Cloudflare Turnstile */}
+      {TURNSTILE_SITE_KEY && (
+        <div>
+          <div ref={turnstileRef} />
         </div>
       )}
 
@@ -337,8 +507,8 @@ export default function ContactForm() {
           <span className="text-red-500 shrink-0 mt-0.5">!</span>
           <p className="font-body text-sm text-red-700 leading-relaxed">
             {errorMsg}{" "}
-            <a href="tel:+19516226222" className="font-semibold underline">
-              Call or text (951) 622-6222
+            <a href={BUSINESS.phoneHref} className="font-semibold underline">
+              Call or text {BUSINESS.phoneDisplay}
             </a>{" "}
             and Ray will pick it up directly.
           </p>
@@ -356,7 +526,7 @@ export default function ContactForm() {
         </button>
         <p className="font-body text-xs text-brand-muted leading-relaxed max-w-xs">
           Goes straight to Ray. He typically responds within one to two business hours.
-          Urgent? Call (951) 622-6222.
+          Urgent? Call {BUSINESS.phoneDisplay}.
         </p>
       </div>
     </form>

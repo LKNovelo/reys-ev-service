@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Oswald, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "@/lib/siteConfig";
+import { fetchSiteSettings } from "@/lib/siteSettings";
 import JsonLd, { localBusinessSchema } from "@/components/JsonLd";
 import { Analytics } from "@vercel/analytics/next";
 
@@ -22,7 +23,7 @@ const sourceSans = Source_Sans_3({
 const DEFAULT_TITLE = "Mobile Tesla Repair in Southern California | Ray's EV Service";
 const DEFAULT_DESCRIPTION =
   "Mobile Tesla diagnostics and selected repairs at your home, office, or safe roadside location. " +
-  "Qualified independent repairer serving Southern California from Corona.";
+  "Qualified independent repairer serving Southern California from Eastvale.";
 
 export const metadata: Metadata = {
   // Required for relative OG/canonical URLs to resolve correctly.
@@ -55,15 +56,30 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = await fetchSiteSettings();
+
   return (
     <html lang="en" className={`${oswald.variable} ${sourceSans.variable}`}>
       <body>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-brand-green focus:px-4 focus:py-2.5 focus:font-body focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-amber focus:ring-offset-2"
+        >
+          Skip to main content
+        </a>
         {/* Business identity — referenced by @id from the Service and
             BlogPosting schemas on individual pages, so it belongs on every
             page. Google accepts JSON-LD in the body, which is what Next
             recommends over hand-rolling a <head>. */}
-        <JsonLd data={localBusinessSchema()} />
+        <JsonLd
+          data={localBusinessSchema({
+            phone: settings.phone,
+            email: settings.email,
+            weekdayOpens: settings.weekdayOpens,
+            weekdayCloses: settings.weekdayCloses,
+          })}
+        />
         {children}
         {/* Pageview analytics. Cookieless, so no consent banner is required.
             Custom events (track()) need a Vercel Pro plan — on Hobby this

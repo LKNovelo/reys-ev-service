@@ -5,17 +5,17 @@ import CoverageMap from "@/components/CoverageMap";
 import ZipChecker from "@/components/ZipChecker";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/siteConfig";
+import { fetchSiteSettings } from "@/lib/siteSettings";
 import JsonLd, { faqSchema } from "@/components/JsonLd";
 import Link from "next/link";
 import {
-  EXTENDED_HOURS_FEE,
-  NORMAL_SERVICE_HOURS,
   SERVICE_AREA_CENTER,
-  SERVICE_RINGS,
   distanceFromServiceCenter,
-  getServiceRing,
 } from "@/lib/serviceArea";
-import { SERVICE_AREA_CITIES_CONTENT } from "@/lib/serviceAreaCities";
+import {
+  SERVICE_AREA_CITIES_ONLY,
+  SERVICE_AREA_REGIONS_ONLY,
+} from "@/lib/serviceAreaCities";
 
 export const metadata: Metadata = pageMeta({
   title: "Southern California Mobile Tesla Service Area and Fees",
@@ -23,43 +23,48 @@ export const metadata: Metadata = pageMeta({
   path: "/coverage",
 });
 
-const faq = [
-  {
-    q: "How is my service-area fee calculated?",
-    a: `Fees are based on straight-line distance from our service-area center at ${SERVICE_AREA_CENTER.address}. We confirm the exact service address and fee before dispatch.`,
-  },
-  {
-    q: "Is there a fee within 20 miles?",
-    a: "No. Appointments within 20 miles of the service-area center have no service-area fee.",
-  },
-  {
-    q: "Can I come to you instead of paying a service-area fee?",
-    a: `Yes. If you'd rather drive to us, you can meet Ray at ${SERVICE_AREA_CENTER.address} by appointment and the service-area fee doesn't apply. There's no walk-in counter — it's by appointment only — so call or text to arrange a time.`,
-  },
-  {
-    q: "Is the Eastvale address a walk-in shop?",
-    a: "No. There's no waiting room and no walk-in service. It's the reference point used to calculate mobile-service fees, and a place to meet by appointment if you'd prefer to come to us. Otherwise Ray travels to you.",
-  },
-  {
-    q: "What is the Extended Service Hours fee?",
-    a: `Appointments scheduled outside our normal ${NORMAL_SERVICE_HOURS} service window include a flat $${EXTENDED_HOURS_FEE} Extended Service Hours fee.`,
-  },
-  {
-    q: "What if I am more than 100 miles away?",
-    a: "Call or text Ray. Locations beyond 100 miles are outside the regular coverage area, but availability may vary depending on the repair and schedule.",
-  },
-  {
-    q: "My car cannot be driven—can you still come?",
-    a: "Yes. Call directly so Ray can triage the situation and confirm the service location, timing, and fee before dispatch.",
-  },
-];
+export default async function CoveragePage() {
+  const settings = await fetchSiteSettings();
 
-export default function CoveragePage() {
+  const findRing = (distanceMiles: number) =>
+    settings.serviceRings.find(({ maxMiles }) => distanceMiles <= maxMiles) ?? null;
+
+  const faq = [
+    {
+      q: "How is my service-area fee calculated?",
+      a: `Fees are based on straight-line distance from our service-area center at ${SERVICE_AREA_CENTER.address}. We confirm the exact service address and fee before dispatch.`,
+    },
+    {
+      q: "Is there a fee within 20 miles?",
+      a: "No. Appointments within 20 miles of the service-area center have no service-area fee.",
+    },
+    {
+      q: "Can I come to you instead of paying a service-area fee?",
+      a: `Yes. If you'd rather drive to us, you can meet Ray at ${SERVICE_AREA_CENTER.address} by appointment and the service-area fee doesn't apply. There's no walk-in counter — it's by appointment only — so call or text to arrange a time.`,
+    },
+    {
+      q: "Is the Eastvale address a walk-in shop?",
+      a: "No. There's no waiting room and no walk-in service. It's the reference point used to calculate mobile-service fees, and a place to meet by appointment if you'd prefer to come to us. Otherwise Ray travels to you.",
+    },
+    {
+      q: "What is the Extended Service Hours fee?",
+      a: `Appointments scheduled outside our normal ${settings.hoursWeekdayCompact} service window (and on weekends) include a flat $${settings.extendedHoursFee} Extended Service Hours fee.`,
+    },
+    {
+      q: "What if I am more than 100 miles away?",
+      a: "Call or text Ray. Locations beyond 100 miles are outside the regular coverage area, but availability may vary depending on the repair and schedule.",
+    },
+    {
+      q: "My car cannot be driven—can you still come?",
+      a: "Yes. Call directly so Ray can triage the situation and confirm the service location, timing, and fee before dispatch.",
+    },
+  ];
+
   return (
     <>
       <JsonLd data={faqSchema(faq)} />
       <Nav />
-      <main>
+      <main id="main-content">
         <section className="bg-brand-surface border-b border-brand-border px-5 py-14">
           <div className="max-w-5xl mx-auto">
             <span className="section-label">Mobile Service Area</span>
@@ -67,7 +72,7 @@ export default function CoveragePage() {
               Check Your Mobile-Service Travel Fee
             </h1>
             <p className="font-body text-brand-muted text-lg leading-relaxed max-w-2xl mb-3">
-              Ray&apos;s EV Service is based in Corona. Travel fees are calculated in 20-mile
+              Ray&apos;s EV Service is based in Eastvale. Travel fees are calculated in 20-mile
               straight-line bands from the Eastvale service-area center. Enter your ZIP code
               for an estimate; the exact appointment address determines the final fee.
             </p>
@@ -93,7 +98,7 @@ export default function CoveragePage() {
             </p>
 
             <div className="border border-brand-border rounded-card overflow-hidden">
-              {SERVICE_RINGS.map((ring) => (
+              {settings.serviceRings.map((ring) => (
                 <div key={ring.maxMiles} className="flex items-center gap-3 p-4 border-b border-brand-border last:border-0">
                   <span
                     className="w-3.5 h-3.5 rounded-full shrink-0"
@@ -121,7 +126,7 @@ export default function CoveragePage() {
             <div className="bg-white rounded-card border border-brand-border p-6">
               <span className="section-label">Standard Hours</span>
               <p className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-2">
-                {NORMAL_SERVICE_HOURS}
+                {settings.hoursWeekdayCompact}
               </p>
               <p className="font-body text-brand-muted text-sm leading-relaxed">
                 Regular appointments scheduled within this service window do not have an extended-hours fee.
@@ -133,10 +138,10 @@ export default function CoveragePage() {
                 Extended Service Hours
               </span>
               <p className="font-display font-semibold text-white text-3xl tracking-wide mb-2">
-                ${EXTENDED_HOURS_FEE} flat fee
+                ${settings.extendedHoursFee} flat fee
               </p>
               <p className="font-body text-white/70 text-sm leading-relaxed">
-                Applies to appointments scheduled before 9:00 AM or after 5:00 PM. This is separate from any service-area fee.
+                Applies to appointments scheduled outside {settings.hoursWeekdayCompact} (and weekends). This is separate from any service-area fee.
               </p>
             </div>
           </div>
@@ -149,7 +154,7 @@ export default function CoveragePage() {
             <div className="border border-brand-border rounded-card overflow-hidden">
               {faq.map(({ q, a }, index) => (
                 <div key={q} className={`bg-white p-5 ${index < faq.length - 1 ? "border-b border-brand-border" : ""}`}>
-                  <p className="font-body font-semibold text-brand-dark text-sm mb-2">{q}</p>
+                  <h3 className="font-display font-semibold text-brand-dark text-base tracking-wide mb-2">{q}</h3>
                   <p className="font-body text-brand-muted text-sm leading-relaxed">{a}</p>
                 </div>
               ))}
@@ -161,7 +166,7 @@ export default function CoveragePage() {
         <section className="py-14 px-5 bg-white">
           <div className="max-w-4xl mx-auto">
             <div className="border-2 border-brand-green rounded-card p-6 sm:p-8 bg-brand-green-lt">
-              <span className="section-label">Another option</span>
+              <span className="section-label text-[#374151]">Another option</span>
               <h2 className="font-display font-semibold text-brand-dark text-2xl sm:text-3xl tracking-wide mb-3">
                 Farther out? You can come to us instead.
               </h2>
@@ -171,13 +176,13 @@ export default function CoveragePage() {
                 appointment and the fee doesn&apos;t apply — whether you&apos;re
                 20 miles out or 90.
               </p>
-              <p className="font-body text-brand-muted text-sm leading-relaxed mb-5 max-w-2xl">
+              <p className="font-body text-[#374151] text-sm leading-relaxed mb-5 max-w-2xl">
                 By appointment only. There&apos;s no waiting room and no walk-in
                 counter — call or text to arrange a time that works.
               </p>
               <div className="flex flex-wrap gap-3">
                 <a
-                  href="tel:+19516226222"
+                  href={settings.phoneHref}
                   className="bg-brand-green text-white font-body font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors"
                 >
                   Call to arrange a visit
@@ -193,19 +198,48 @@ export default function CoveragePage() {
           </div>
         </section>
 
-        {/* City pages — internal links so these aren't orphaned. */}
+        {/* Regional hub & city pages — internal links so none are orphaned. */}
         <section className="py-14 px-5 bg-white">
           <div className="max-w-4xl mx-auto">
-            <span className="section-label">By city</span>
+            <span className="section-label">By region</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-3">
-              Areas we cover most
+              Southern California regions we serve
             </h2>
             <p className="font-body text-brand-muted text-base leading-relaxed mb-6 max-w-2xl">
-              Distance, fee, and the jobs we see most often in each area.
+              Regional guides covering freeway corridors, typical distance bands, and common Tesla service calls.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3 mb-12">
+              {SERVICE_AREA_REGIONS_ONLY.map(({ slug, name, county, lat, lng }) => {
+                const ring = findRing(distanceFromServiceCenter(lat, lng));
+                const displayName = name.charAt(0).toUpperCase() + name.slice(1);
+                return (
+                  <Link
+                    key={slug}
+                    href={`/service-area/${slug}`}
+                    className="border border-brand-border rounded-card p-4 hover:border-brand-green transition-colors group"
+                  >
+                    <p className="font-display font-semibold text-brand-dark text-lg tracking-wide group-hover:text-brand-green transition-colors">
+                      {displayName}
+                    </p>
+                    <p className="font-body text-brand-muted text-xs mt-0.5">{county}</p>
+                    <p className="font-body text-brand-green text-xs font-semibold mt-2">
+                      {ring?.fee === 0 ? "Core area — $0 fee within 20 mi" : `Typical band from $${ring?.fee}`}
+                    </p>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <span className="section-label">By city</span>
+            <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-3">
+              Cities we cover most
+            </h2>
+            <p className="font-body text-brand-muted text-base leading-relaxed mb-6 max-w-2xl">
+              Distance, fee, and the jobs we see most often in each city.
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {SERVICE_AREA_CITIES_CONTENT.map(({ slug, name, county, lat, lng }) => {
-                const ring = getServiceRing(distanceFromServiceCenter(lat, lng));
+              {SERVICE_AREA_CITIES_ONLY.map(({ slug, name, county, lat, lng }) => {
+                const ring = findRing(distanceFromServiceCenter(lat, lng));
                 return (
                   <Link
                     key={slug}

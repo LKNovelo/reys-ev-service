@@ -68,10 +68,10 @@ reinforces both.
 
 | Service | Price |
 |---|---|
-| EV Diagnostics | $299 flat |
+| EV Diagnostics | $249 flat |
 | Remote Diagnostics | $100 flat |
-| High Voltage Diagnostics | from $399 |
-| Pre-Purchase Inspection | $249 flat |
+| High Voltage Diagnostics | from $349 |
+| Pre-Purchase Inspection | $299 flat |
 | Basic Warranty Inspection | $349 flat |
 | Battery & Drivetrain Warranty Inspection | from $800 |
 | 12V/16V LV Battery Replacement | from $169 |

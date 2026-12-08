@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { fetchSiteSettings } from "@/lib/siteSettings";
 
 const credentials = [
   {
@@ -23,13 +24,15 @@ const credentials = [
   },
 ];
 
-export default function Hero() {
+export default async function Hero() {
+  const settings = await fetchSiteSettings();
+
   return (
     <section className="grid md:grid-cols-[3fr_2fr] min-h-[520px]">
 
       {/* LEFT — dark green headline panel */}
       <div className="bg-brand-green-dk px-8 py-16 md:px-14 md:py-20 flex flex-col justify-center">
-        <p className="font-body text-[10px] font-semibold tracking-[1.4px] uppercase text-white/50 mb-5">
+        <p className="font-body text-[10px] font-semibold tracking-[1.4px] uppercase text-white/80 mb-5">
           Veteran-Owned &middot; Qualified Independent Repairer &middot; Southern California
         </p>
 
@@ -41,28 +44,28 @@ export default function Hero() {
           <em className="not-italic text-brand-amber">Where It Sits</em>
         </h1>
 
-        <p className="font-body text-white/70 text-base sm:text-lg leading-relaxed mb-8 max-w-md">
-          Mobile diagnostics and selected repairs for Tesla Model S, Model 3, Model X, and Model Y.
+        <p className="font-body text-white/85 text-base sm:text-lg leading-relaxed mb-8 max-w-md">
+          Mobile diagnostics and selected repairs for Tesla Model S, 3, X, Y, Cybertruck, and other EV makes.
           Many appointments can be completed without a tow or service-center wait.
         </p>
 
         <div className="flex flex-wrap gap-3">
           <a
-            href="tel:+19516226222"
+            href={settings.phoneHref}
             className="bg-brand-amber text-brand-dark font-body font-semibold text-sm sm:text-base px-6 py-3.5 rounded-lg hover:brightness-95 transition-all"
           >
-            Call (951) 622-6222
+            Call {settings.phoneDisplay}
           </a>
           <Link
             href="/services"
-            className="font-body font-semibold text-sm sm:text-base px-6 py-3.5 rounded-lg border border-white/30 text-white hover:border-white/60 hover:bg-white/5 transition-all"
+            className="font-body font-semibold text-sm sm:text-base px-6 py-3.5 rounded-lg border border-white/40 text-white hover:border-white/70 hover:bg-white/5 transition-all"
           >
             Services &amp; Pricing
           </Link>
         </div>
 
-        <p className="font-body text-white/35 text-xs mt-7 tracking-wide">
-          Mon–Fri 9 AM–5 PM &nbsp;&middot;&nbsp; Sat–Sun by appointment
+        <p className="font-body text-white/75 text-xs mt-7 tracking-wide">
+          {settings.hoursSummary}
         </p>
       </div>
 

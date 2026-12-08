@@ -1,5 +1,5 @@
 const stats = [
-  { value: "Tesla S / 3 / X / Y", label: "Tesla-focused service" },
+  { value: "Tesla & EVs", label: "Model S, 3, X, Y, Cybertruck & other EV makes" },
   { value: "Same-Day", label: "Low-voltage battery service may be available" },
   { value: "Toolbox 3", label: "Licensed diagnostic access" },
   { value: "U.S. Marine", label: "Veteran-owned and operated" },
@@ -19,7 +19,7 @@ export default function TrustStrip() {
             <span className="font-display font-semibold text-white text-lg sm:text-xl tracking-wide block">
               {value}
             </span>
-            <span className="font-body text-white/65 text-xs mt-1 block leading-snug">
+            <span className="font-body text-white/80 text-xs mt-1 block leading-snug">
               {label}
             </span>
           </div>

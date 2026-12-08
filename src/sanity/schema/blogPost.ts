@@ -45,7 +45,7 @@ export const blogPostSchema = defineType({
         defineField({ name: "footnote", title: "Footnote (below table)", type: "text", rows: 2 }),
       ]}),
       defineArrayMember({ type: "image", name: "inlineImage", options: { hotspot: true }, fields: [
-        defineField({ name: "alt", title: "Alt text", type: "string" }),
+        defineField({ name: "alt", title: "Alt text", type: "string", validation: (r) => r.required() }),
         defineField({ name: "caption", title: "Caption", type: "string" }),
       ]}),
       defineArrayMember({ type: "object", name: "fieldNote", title: "Field note (Ray's voice — green)", fields: [
@@ -68,9 +68,10 @@ export const blogPostSchema = defineType({
         defineField({ name: "heading", title: "CTA heading", type: "string", validation: (r) => r.required() }),
         defineField({ name: "ctaText", title: "CTA body text", type: "text", rows: 2, validation: (r) => r.required() }),
       ]}),
-      defineArrayMember({ type: "object", name: "inlineProduct", title: "Inline product recommendation", fields: [
-        defineField({ name: "product", title: "Product", type: "reference", to: [{ type: "gear" }], validation: (r) => r.required() }),
-      ]}),
+      // Hidden until /gear launches with real affiliate links and a PortableText renderer with Amazon disclosure.
+      // defineArrayMember({ type: "object", name: "inlineProduct", title: "Inline product recommendation", fields: [
+      //   defineField({ name: "product", title: "Product", type: "reference", to: [{ type: "gear" }], validation: (r) => r.required() }),
+      // ]}),
     ]}),
     defineField({ name: "references", title: "References & further reading", type: "array", of: [
       defineArrayMember({ type: "object", name: "externalLink", fields: [

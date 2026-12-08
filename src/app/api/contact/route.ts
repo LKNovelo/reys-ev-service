@@ -1,20 +1,23 @@
 import { NextResponse } from "next/server";
+import { BUSINESS, SITE_URL } from "@/lib/siteConfig";
 
 export const runtime = "nodejs";
 
-const TO_EMAIL = "RaysEVService@gmail.com";
-// Must be a domain verified in Resend. Falls back to Resend's shared sender
-// so the route still works before DNS verification is finished.
-const FROM_EMAIL =
-  process.env.CONTACT_FROM_EMAIL ?? "Ray's EV Service <onboarding@resend.dev>";
+const PHONE_DISPLAY = BUSINESS.phone.replace(
+  /^\+1-(\d{3})-(\d{3})-(\d{4})$/,
+  "($1) $2-$3"
+);
+
+const TURNSTILE_VERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 /** Max characters accepted per field — guards against abuse. */
 const LIMITS: Record<string, number> = {
-  service: 60,
+  service: 100,
   name: 100,
   phone: 40,
   email: 120,
-  model: 30,
+  model: 60,
   year: 20,
   location: 120,
   faultcodes: 2000,
@@ -43,9 +46,62 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-export async function POST(request: Request) {
-  let body: Payload;
+function buildAllowedOrigins(): Set<string> {
+  const allowed = new Set<string>();
+  try {
+    const parsed = new URL(SITE_URL);
+    allowed.add(parsed.origin);
+    if (!parsed.hostname.startsWith("www.")) {
+      allowed.add(`${parsed.protocol}//www.${parsed.hostname}`);
+    }
+  } catch {
+    allowed.add(SITE_URL);
+  }
 
+  for (const host of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    if (host) {
+      allowed.add(host.startsWith("http") ? host : `https://${host}`);
+    }
+  }
+
+  return allowed;
+}
+
+function getClientIp(request: Request): string {
+  const cfIp = request.headers.get("cf-connecting-ip");
+  if (cfIp) return cfIp.trim();
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]?.trim() ?? "";
+  return "";
+}
+
+export async function POST(request: Request) {
+  // ── Content-Type check ────────────────────────────────────────────────────
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return NextResponse.json(
+      { error: "Content-Type must be application/json." },
+      { status: 415 }
+    );
+  }
+
+  // ── Origin check (production) ─────────────────────────────────────────────
+  if (process.env.NODE_ENV === "production") {
+    const origin = request.headers.get("origin");
+    const allowedOrigins = buildAllowedOrigins();
+    if (!origin || !allowedOrigins.has(origin)) {
+      return NextResponse.json(
+        { error: "Invalid request origin." },
+        { status: 403 }
+      );
+    }
+  }
+
+  let body: Payload;
   try {
     body = await request.json();
   } catch {
@@ -57,6 +113,71 @@ export async function POST(request: Request) {
   // believes it succeeded and doesn't retry with a different strategy.
   if (clean(body.company, 200)) {
     return NextResponse.json({ ok: true });
+  }
+
+  // ── Cloudflare Turnstile verification ─────────────────────────────────────
+  const turnstileSecret = process.env.TURNSTILE_SECRET_KEY;
+  if (turnstileSecret || process.env.NODE_ENV === "production") {
+    if (!turnstileSecret) {
+      console.error("[contact] TURNSTILE_SECRET_KEY is not set");
+      return NextResponse.json(
+        {
+          error: `Form verification is not configured yet. Please call ${PHONE_DISPLAY}.`,
+        },
+        { status: 503 }
+      );
+    }
+
+    const turnstileToken = clean(body.turnstileToken, 2048);
+    if (!turnstileToken) {
+      return NextResponse.json(
+        { error: "Please complete the verification check and try again." },
+        { status: 400 }
+      );
+    }
+
+    try {
+      const formData = new URLSearchParams({
+        secret: turnstileSecret,
+        response: turnstileToken,
+      });
+      const remoteIp = getClientIp(request);
+      if (remoteIp) formData.set("remoteip", remoteIp);
+
+      const verifyRes = await fetch(TURNSTILE_VERIFY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: formData.toString(),
+      });
+
+      const verifyData = (await verifyRes.json().catch(() => ({}))) as {
+        success?: boolean;
+        "error-codes"?: string[];
+      };
+
+      if (!verifyRes.ok || !verifyData.success) {
+        console.warn(
+          "[contact] Turnstile verification failed:",
+          verifyData["error-codes"] ?? verifyRes.status
+        );
+        return NextResponse.json(
+          { error: "Verification failed. Please refresh and try again." },
+          { status: 400 }
+        );
+      }
+    } catch (err) {
+      console.error("[contact] Turnstile network error", err);
+      return NextResponse.json(
+        {
+          error: `Could not verify request right now. Please call ${PHONE_DISPLAY}.`,
+        },
+        { status: 502 }
+      );
+    }
+  } else {
+    console.warn(
+      "[contact] TURNSTILE_SECRET_KEY is not set; skipping Turnstile check in non-production"
+    );
   }
 
   const f = Object.fromEntries(
@@ -73,9 +194,6 @@ export async function POST(request: Request) {
   if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) {
     errors.push("Email address looks invalid.");
   }
-  if (body.warrantyAck !== true) {
-    errors.push("Warranty acknowledgment is required.");
-  }
 
   if (errors.length) {
     return NextResponse.json({ error: errors.join(" ") }, { status: 400 });
@@ -85,8 +203,17 @@ export async function POST(request: Request) {
   if (!apiKey) {
     console.error("[contact] RESEND_API_KEY is not set");
     return NextResponse.json(
-      { error: "Email is not configured yet. Please call (951) 622-6222." },
+      { error: `Email is not configured yet. Please call ${PHONE_DISPLAY}.` },
       { status: 503 }
+    );
+  }
+
+  const fromEmail =
+    process.env.CONTACT_FROM_EMAIL ||
+    "Ray's EV Service <onboarding@resend.dev>";
+  if (!process.env.CONTACT_FROM_EMAIL) {
+    console.warn(
+      "[contact] CONTACT_FROM_EMAIL is not set; falling back to onboarding@resend.dev"
     );
   }
 
@@ -101,7 +228,7 @@ export async function POST(request: Request) {
     ["Name", f.name],
     ["Phone", f.phone],
     ["Email", f.email || "—"],
-    ["Tesla", vehicle],
+    ["Vehicle", vehicle],
     ["Location / zip", f.location || "—"],
     ["Preferred contact", f.contactpref || "Phone call"],
     ["Heard about us via", f.referral || "Not answered"],
@@ -113,11 +240,7 @@ export async function POST(request: Request) {
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
     f.faultcodes ? `Fault codes / alerts:\n${f.faultcodes}` : "",
-    f.faultcodes ? "" : "",
     f.issue ? `Issue description:\n${f.issue}` : "",
-    "",
-    "---",
-    "Customer confirmed they reviewed warranty coverage before submitting.",
   ]
     .filter((line) => line !== "")
     .join("\n");
@@ -157,9 +280,6 @@ export async function POST(request: Request) {
              )}</p>`
           : ""
       }
-      <p style="font-size:12px;color:#6B7280;border-top:1px solid #E5E7EB;margin-top:22px;padding-top:12px">
-        Customer confirmed they reviewed warranty coverage before submitting.
-      </p>
     </div>`;
 
   // ── Send ──────────────────────────────────────────────────────────────────
@@ -171,8 +291,8 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: FROM_EMAIL,
-        to: [TO_EMAIL],
+        from: fromEmail,
+        to: [BUSINESS.email],
         subject,
         text,
         html,
@@ -184,7 +304,7 @@ export async function POST(request: Request) {
       const detail = await res.text();
       console.error("[contact] Resend error", res.status, detail);
       return NextResponse.json(
-        { error: "Could not send right now. Please call (951) 622-6222." },
+        { error: `Could not send right now. Please call ${PHONE_DISPLAY}.` },
         { status: 502 }
       );
     }
@@ -193,7 +313,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[contact] Network error", err);
     return NextResponse.json(
-      { error: "Could not send right now. Please call (951) 622-6222." },
+      { error: `Could not send right now. Please call ${PHONE_DISPLAY}.` },
       { status: 502 }
     );
   }

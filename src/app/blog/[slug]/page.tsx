@@ -1,12 +1,14 @@
-import Nav    from "@/components/Nav";
-import Footer from "@/components/Footer";
-import Link   from "next/link";
+import Image    from "next/image";
+import Nav      from "@/components/Nav";
+import Footer   from "@/components/Footer";
+import ShareBar from "@/components/ShareBar";
+import Link     from "next/link";
 import { notFound } from "next/navigation";
 import { PortableText } from "@portabletext/react";
 import type { PortableTextComponents } from "@portabletext/react";
 import { fetchBlogPost, fetchAllSlugs, calcReadTime } from "@/lib/blogQueries";
 import { urlFor } from "@/lib/sanity";
-import { SITE_URL } from "@/lib/siteConfig";
+import { BUSINESS, SITE_URL } from "@/lib/siteConfig";
 import JsonLd, { blogPostingSchema, breadcrumbSchema } from "@/components/JsonLd";
 import type { Metadata } from "next";
 
@@ -178,10 +180,13 @@ const ptComponents: PortableTextComponents = {
       if (!value?.asset) return null;
       return (
         <figure className="my-6">
-          <img
-            src={urlFor(value).width(800).url()}
+          <Image
+            src={urlFor(value).width(800).auto("format").url()}
             alt={value.alt || ""}
-            className="rounded-lg w-full"
+            width={800}
+            height={500}
+            sizes="(max-width: 768px) 100vw, 672px"
+            className="rounded-lg w-full h-auto"
           />
           {value.caption && (
             <figcaption className="font-body text-xs text-brand-muted mt-2 text-center">{value.caption}</figcaption>
@@ -209,13 +214,13 @@ const ptComponents: PortableTextComponents = {
     ),
     faultCodeBlock: ({ value }) => (
       <div className="bg-brand-dark rounded-lg p-4 my-5">
-        <p className="font-body text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-3">
+        <p className="font-body text-[10px] font-semibold text-gray-300 uppercase tracking-wider mb-3">
           Relevant Fault Codes
         </p>
         {value.codes?.map((fc: { code: string; desc: string }, i: number) => (
           <div key={i} className="mb-3 last:mb-0">
             <span className="font-mono text-brand-amber text-sm block">{fc.code}</span>
-            <span className="font-mono text-gray-400 text-xs">{fc.desc}</span>
+            <span className="font-mono text-gray-300 text-xs">{fc.desc}</span>
           </div>
         ))}
       </div>
@@ -239,7 +244,7 @@ const ptComponents: PortableTextComponents = {
           <p className="font-body text-brand-muted text-sm">{value.ctaText}</p>
         </div>
         <a
-          href="tel:+19516226222"
+          href={BUSINESS.phoneHref}
           className="font-body font-semibold text-sm bg-brand-green text-white px-4 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors whitespace-nowrap shrink-0"
         >
           Call or text Ray
@@ -288,8 +293,9 @@ export default async function BlogPostPage({ params }: PageProps) {
           slug,
           excerpt: post.excerpt,
           publishedAt: post.publishedAt,
+          updatedAt: post._updatedAt,
           imageUrl: post.coverImage
-            ? urlFor(post.coverImage).width(1200).height(630).url()
+            ? urlFor(post.coverImage).width(1200).height(630).auto("format").url()
             : null,
         })}
       />
@@ -301,20 +307,23 @@ export default async function BlogPostPage({ params }: PageProps) {
         ])}
       />
       <Nav />
-      <main>
+      <main id="main-content">
 
         {/* Breadcrumb */}
-        <div className="bg-white border-b border-brand-border px-5 py-3 flex items-center gap-2 text-xs font-body text-brand-muted">
-          <Link href="/" className="hover:text-brand-green transition-colors">Home</Link>
-          <span className="text-brand-border">›</span>
-          <Link href="/blog" className="hover:text-brand-green transition-colors">Blog</Link>
-          <span className="text-brand-border">›</span>
-          <span className="text-brand-dark">{post.category}</span>
-        </div>
+        <nav aria-label="Breadcrumb" className="bg-white border-b border-brand-border px-5 py-3">
+          <ol className="max-w-5xl mx-auto lg:px-5 flex items-center gap-2 text-xs font-body text-brand-muted">
+            <li><Link href="/" className="hover:text-brand-green transition-colors">Home</Link></li>
+            <li aria-hidden="true" className="text-brand-muted">›</li>
+            <li><Link href="/blog" className="hover:text-brand-green transition-colors">Blog</Link></li>
+            <li aria-hidden="true" className="text-brand-muted">›</li>
+            <li aria-current="page" className="text-brand-dark">{post.category}</li>
+          </ol>
+        </nav>
 
         {/* Post header */}
         <div className="bg-white px-5 py-12 border-b border-brand-border">
-          <div className="max-w-2xl">
+          <div className="max-w-5xl mx-auto lg:px-5">
+            <div className="max-w-2xl">
             <span className="font-body text-[10px] font-semibold text-brand-blue uppercase tracking-wider block mb-3">
               {post.category}
             </span>
@@ -346,23 +355,22 @@ export default async function BlogPostPage({ params }: PageProps) {
                 ))}
               </div>
             )}
+            </div>
           </div>
         </div>
 
-        {/* Cover image or placeholder */}
-        {post.coverImage?.asset ? (
+        {/* Cover image */}
+        {post.coverImage?.asset && (
           <div className="border-b border-brand-border">
-            <img
-              src={urlFor(post.coverImage).width(1200).height(630).url()}
+            <Image
+              src={urlFor(post.coverImage).width(1200).height(630).auto("format").url()}
               alt={post.coverImage.alt || post.title}
-              className="w-full h-64 object-cover"
+              width={1200}
+              height={630}
+              priority
+              sizes="100vw"
+              className="w-full h-64 sm:h-80 object-cover"
             />
-          </div>
-        ) : (
-          <div className="bg-brand-surface border-b border-brand-border h-64 flex flex-col items-center justify-center gap-2">
-            <span className="text-4xl">📷</span>
-            <p className="font-body text-brand-muted text-sm">Cover photo — uploaded via Sanity CMS</p>
-            <p className="font-body text-xs text-brand-border">Recommended: 1200×630px</p>
           </div>
         )}
 
@@ -411,15 +419,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             )}
 
             {/* Share bar */}
-            <div className="border-t border-brand-border pt-5 mt-6 flex items-center gap-3">
-              <span className="font-body text-sm text-brand-muted">Share this post:</span>
-              <button className="font-body text-xs border border-brand-border text-brand-muted px-3.5 py-1.5 rounded-full hover:border-brand-green hover:text-brand-green transition-colors">
-                Copy link
-              </button>
-              <button className="font-body text-xs border border-brand-border text-brand-muted px-3.5 py-1.5 rounded-full hover:border-brand-green hover:text-brand-green transition-colors">
-                Text to a friend
-              </button>
-            </div>
+            <ShareBar title={post.title} url={`${SITE_URL}/blog/${slug}`} />
           </article>
 
           {/* Sidebar */}
@@ -451,16 +451,16 @@ export default async function BlogPostPage({ params }: PageProps) {
             {/* Sidebar CTA */}
             <div className="bg-brand-green-dk rounded-card p-5 text-center">
               <h3 className="font-display font-semibold text-white text-base tracking-wide mb-2">Need Help?</h3>
-              <p className="font-body text-white/60 text-xs leading-relaxed mb-4">
+              <p className="font-body text-white/85 text-xs leading-relaxed mb-4">
                 Send the model, year, location, and exact alert message when possible.
               </p>
               <a
-                href="tel:+19516226222"
+                href={BUSINESS.phoneHref}
                 className="font-body font-semibold text-sm bg-brand-amber text-brand-dark px-4 py-2.5 rounded-lg block hover:brightness-95 transition-all"
               >
-                Call (951) 622-6222
+                Call {BUSINESS.phoneDisplay}
               </a>
-              <span className="font-body text-[10px] text-white/35 mt-2 block">
+              <span className="font-body text-[10px] text-white/75 mt-2 block">
                 Ray answers directly
               </span>
             </div>
@@ -510,14 +510,17 @@ export default async function BlogPostPage({ params }: PageProps) {
                 {post.relatedPosts.map((related) => (
                   <Link key={related._id} href={`/blog/${related.slug}`} className="group rounded-card border border-brand-border overflow-hidden hover:border-brand-green transition-colors">
                     {related.coverImage?.asset ? (
-                      <img
-                        src={urlFor(related.coverImage).width(400).height(200).url()}
+                      <Image
+                        src={urlFor(related.coverImage).width(600).height(300).auto("format").url()}
                         alt={related.coverImage.alt || related.title}
-                        className="w-full h-20 object-cover border-b border-brand-border"
+                        width={600}
+                        height={300}
+                        sizes="(max-width: 640px) 100vw, 33vw"
+                        className="w-full h-24 object-cover border-b border-brand-border"
                       />
                     ) : (
-                      <div className="bg-brand-surface h-20 flex items-center justify-center border-b border-brand-border">
-                        <span className="text-2xl">📄</span>
+                      <div className="bg-brand-surface h-24 flex items-center justify-center border-b border-brand-border">
+                        <span className="text-2xl" aria-hidden="true">📄</span>
                       </div>
                     )}
                     <div className="p-4">
@@ -538,20 +541,20 @@ export default async function BlogPostPage({ params }: PageProps) {
           <h2 className="font-display font-semibold text-white text-3xl tracking-wide mb-3">
             Does This Sound Like Your Tesla?
           </h2>
-          <p className="font-body text-white/65 text-base mb-8 max-w-lg mx-auto leading-relaxed">
+          <p className="font-body text-white/85 text-base mb-8 max-w-lg mx-auto leading-relaxed">
             Call or text the model, year, location, and exact alert message. Ray will confirm whether
             remote review or an on-site visit is the right next step.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
             <a
-              href="tel:+19516226222"
+              href={BUSINESS.phoneHref}
               className="font-body font-semibold text-base bg-brand-amber text-brand-dark px-7 py-3.5 rounded-lg hover:brightness-95 transition-all"
             >
               Call or text Ray
             </a>
             <Link
               href="/services"
-              className="font-body font-semibold text-base border border-white/30 text-white px-7 py-3.5 rounded-lg hover:border-white/60 hover:bg-white/5 transition-all"
+              className="font-body font-semibold text-base border border-white/40 text-white px-7 py-3.5 rounded-lg hover:border-white/70 hover:bg-white/5 transition-all"
             >
               View All Services
             </Link>

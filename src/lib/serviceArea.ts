@@ -26,7 +26,7 @@ export const SERVICE_RINGS = [
     range: "41–60 miles",
     fee: 50,
     label: "Extended Service Area",
-    color: "#B77400",
+    color: "#8F5900",
     fillColor: "#FFF0CF",
   },
   {
@@ -48,7 +48,6 @@ export const SERVICE_RINGS = [
 ] as const;
 
 export const EXTENDED_HOURS_FEE = 50;
-export const NORMAL_SERVICE_HOURS = "9:00 AM–5:00 PM";
 
 export function getServiceRing(distanceMiles: number) {
   return SERVICE_RINGS.find(({ maxMiles }) => distanceMiles <= maxMiles) ?? null;

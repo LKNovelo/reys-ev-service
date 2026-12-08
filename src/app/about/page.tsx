@@ -1,3 +1,4 @@
+import Image  from "next/image";
 import Nav    from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { CTABar } from "@/components/CTABlocks";
@@ -5,7 +6,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/siteConfig";
 
 export const metadata: Metadata = pageMeta({
-  title: "About Ray Novelo | Mobile Tesla Diagnostic Technician",
+  title: "About Ray Novelo — Mobile Tesla Technician",
   description: "Meet Ray Novelo, a U.S. Marine veteran with electronics, manufacturing, aerospace, and Tesla diagnostic experience in Southern California.",
   path: "/about",
 });
@@ -47,7 +48,7 @@ const timeline = [
     era: "2023 to Today",
     title: "Ray's EV Service",
     body: "Ray launched a mobile operation that brings Tesla diagnostic equipment and commonly requested parts directly to owners across Southern California.",
-    chip: "Active · Corona, CA",
+    chip: "Active · Eastvale, CA",
     chipStyle: "bg-brand-green text-white border-brand-green",
     filled: false,
     current: true,
@@ -110,19 +111,27 @@ export default function AboutPage() {
   return (
     <>
       <Nav />
-      <main>
+      <main id="main-content">
 
         {/* Hero */}
-        <div className="grid md:grid-cols-[300px_1fr] border-b border-brand-border min-h-[360px]">
+        <div className="grid md:grid-cols-[360px_1fr] border-b border-brand-border min-h-[380px]">
           {/* Photo col */}
-          <div className="bg-brand-surface border-r border-brand-border flex flex-col items-center justify-end p-8 gap-3 relative">
-            <div className="absolute top-5 left-5">
-              <span className="font-body text-xs font-semibold bg-brand-blue-lt text-brand-blue border border-brand-blue border-opacity-40 px-3 py-1.5 rounded-full">
+          <div className="bg-brand-surface border-b md:border-b-0 md:border-r border-brand-border flex flex-col justify-between p-6 gap-4">
+            <div>
+              <span className="font-body text-xs font-semibold bg-brand-blue-lt text-brand-blue border border-brand-blue border-opacity-40 px-3 py-1.5 rounded-full inline-block">
                 U.S. Marine Veteran
               </span>
             </div>
-            <div className="w-32 h-32 rounded-full bg-brand-green-lt border-2 border-brand-green flex items-center justify-center font-display font-semibold text-brand-green text-4xl">
-              RN
+            <div className="rounded-card overflow-hidden border border-brand-border bg-white">
+              <Image
+                src="/images/ray-onboard-charger-diagnostics.webp"
+                alt="Ray Novelo inspecting an onboard charger circuit board inside a vehicle during diagnostics"
+                width={1400}
+                height={1050}
+                priority
+                sizes="(max-width: 768px) 100vw, 320px"
+                className="w-full h-56 sm:h-64 object-cover"
+              />
             </div>
             <div className="text-center">
               <p className="font-display font-semibold text-brand-dark text-xl tracking-wide">Ray Novelo</p>
@@ -184,13 +193,13 @@ export default function AboutPage() {
         <div className="bg-brand-green-dk">
           <div className="max-w-6xl mx-auto grid grid-cols-3">
             {[
-              { v: "Tesla S/3/X/Y", l: "Tesla-focused service" },
-              { v: "Southern California", l: "Based in Corona" },
+              { v: "Tesla & EVs", l: "Model S, 3, X, Y, Cybertruck & other EV makes" },
+              { v: "Southern California", l: "Based in Eastvale" },
               { v: "Same-Day", l: "Low-voltage battery service may be available" },
             ].map(({ v, l }, i) => (
               <div key={v} className={`px-8 py-6 text-center ${i < 2 ? "border-r border-white/20" : ""}`}>
                 <span className="font-display font-semibold text-white text-xl block">{v}</span>
-                <span className="font-body text-white/55 text-xs mt-1 block">{l}</span>
+                <span className="font-body text-white/80 text-xs mt-1 block">{l}</span>
               </div>
             ))}
           </div>
@@ -256,7 +265,7 @@ export default function AboutPage() {
         <section className="py-16 px-5 bg-brand-surface border-b border-brand-border">
           <div className="max-w-4xl mx-auto flex gap-8 items-start">
             <div className="w-20 h-20 rounded-full bg-brand-blue-lt border-2 border-brand-blue flex items-center justify-center shrink-0">
-              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                 <path d="M18 4L4 10v10c0 8 5.5 14.5 14 17 8.5-2.5 14-9 14-17V10L18 4Z" stroke="#2B5FA6" strokeWidth="1.5"/>
                 <path d="M12 18l4 4 8-8" stroke="#2B5FA6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>

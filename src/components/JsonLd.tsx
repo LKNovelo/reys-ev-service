@@ -27,7 +27,19 @@ export default function JsonLd({ data }: { data: object }) {
 
 export const BUSINESS_ID = `${SITE_URL}/#business`;
 
-export function localBusinessSchema() {
+export function localBusinessSchema(overrides?: {
+  phone?: string;
+  email?: string;
+  weekdayOpens?: string;
+  weekdayCloses?: string;
+}) {
+  const openingHours = OPENING_HOURS.map(({ days, opens, closes }, i) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: [...days],
+    opens: i === 0 && overrides?.weekdayOpens ? overrides.weekdayOpens : opens,
+    closes: i === 0 && overrides?.weekdayCloses ? overrides.weekdayCloses : closes,
+  }));
+
   return {
     "@context": "https://schema.org",
     "@type": "AutoRepair",
@@ -36,8 +48,8 @@ export function localBusinessSchema() {
     legalName: BUSINESS.legalName,
     description: BUSINESS.description,
     url: SITE_URL,
-    telephone: BUSINESS.phone,
-    email: BUSINESS.email,
+    telephone: overrides?.phone ?? BUSINESS.phone,
+    email: overrides?.email ?? BUSINESS.email,
     priceRange: BUSINESS.priceRange,
     image: `${SITE_URL}/opengraph-image`,
     logo: `${SITE_URL}/rays-ev-service-logo.webp`,
@@ -46,9 +58,10 @@ export function localBusinessSchema() {
       name: BUSINESS.founder,
       jobTitle: "Owner & lead technician",
     },
-    // Service-area business: no public street address.
+    // Appointment-only meetup / service-area center (no walk-in counter).
     address: {
       "@type": "PostalAddress",
+      streetAddress: BUSINESS.streetAddress,
       addressLocality: BUSINESS.city,
       addressRegion: BUSINESS.region,
       postalCode: BUSINESS.postalCode,
@@ -81,19 +94,7 @@ export function localBusinessSchema() {
         containedInPlace: { "@type": "State", name: "California" },
       })),
     ],
-    openingHoursSpecification: [
-      ...OPENING_HOURS.map(({ days, opens, closes }) => ({
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [...days],
-        opens,
-        closes,
-      })),
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Saturday", "Sunday"],
-        description: "By appointment",
-      },
-    ],
+    openingHoursSpecification: openingHours,
     knowsAbout: [
       "Tesla diagnostics",
       "Tesla Toolbox 3",
@@ -172,12 +173,14 @@ export function cityServiceSchema({
   description,
   lat,
   lng,
+  areaType = "City",
 }: {
   cityName: string;
   slug: string;
   description: string;
   lat: number;
   lng: number;
+  areaType?: "City" | "AdministrativeArea" | "Place";
 }) {
   return {
     "@context": "https://schema.org",
@@ -187,7 +190,7 @@ export function cityServiceSchema({
     serviceType: "Mobile electric vehicle diagnostics and repair",
     provider: { "@id": BUSINESS_ID },
     areaServed: {
-      "@type": "City",
+      "@type": areaType,
       name: cityName,
       geo: {
         "@type": "GeoCoordinates",
