@@ -2,25 +2,47 @@ export interface GoogleMapsNamespace {
   maps: {
     Map: new (element: HTMLElement, options: Record<string, unknown>) => {
       fitBounds: (bounds: unknown, padding?: number) => void;
+      panTo?: (latLng: { lat: number; lng: number }) => void;
     };
     Circle: new (options: Record<string, unknown>) => {
       getBounds: () => unknown;
     };
+    LatLngBounds?: new () => {
+      extend: (point: { lat: number; lng: number }) => void;
+    };
+    Geocoder?: new () => {
+      geocode: (
+        request: Record<string, unknown>,
+        callback: (
+          results: Array<{
+            formatted_address?: string;
+            geometry?: {
+              location?: { lat: () => number; lng: () => number };
+            };
+          }> | null,
+          status: string
+        ) => void
+      ) => void;
+    };
     InfoWindow: new (options: { content: string }) => {
       open: (optionsOrMap: unknown, anchor?: unknown) => void;
+      close?: () => void;
     };
     Marker?: new (options: Record<string, unknown>) => {
       addListener: (event: string, handler: () => void) => void;
+      setMap?: (map: unknown) => void;
     };
     SymbolPath: { CIRCLE: unknown };
     importLibrary?: (name: string) => Promise<{
       AdvancedMarkerElement?: new (options: Record<string, unknown>) => {
         addListener: (event: string, handler: () => void) => void;
+        map?: unknown;
       };
     }>;
     marker?: {
       AdvancedMarkerElement?: new (options: Record<string, unknown>) => {
         addListener: (event: string, handler: () => void) => void;
+        map?: unknown;
       };
     };
   };

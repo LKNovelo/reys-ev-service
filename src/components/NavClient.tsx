@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
 import { BUSINESS } from "@/lib/siteConfig";
@@ -26,6 +27,11 @@ export default function NavClient({
   phoneHref = BUSINESS.phoneHref,
 }: NavClientProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  function isActive(href: string) {
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -55,15 +61,23 @@ export default function NavClient({
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-6">
-          {links.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="text-brand-muted hover:text-brand-green text-sm font-body transition-colors"
-            >
-              {label}
-            </Link>
-          ))}
+          {links.map(({ href, label }) => {
+            const active = isActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`text-sm font-body transition-colors ${
+                  active
+                    ? "text-brand-green font-semibold"
+                    : "text-brand-muted hover:text-brand-green"
+                }`}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Phone CTA */}
@@ -118,16 +132,24 @@ export default function NavClient({
       {/* Mobile drawer */}
       {open && (
         <nav id="mobile-nav" aria-label="Mobile navigation" className="md:hidden bg-white border-t border-brand-border px-5 pb-4">
-          {links.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className="block text-brand-muted hover:text-brand-green py-3 text-sm font-body border-b border-brand-border last:border-0"
-              onClick={() => setOpen(false)}
-            >
-              {label}
-            </Link>
-          ))}
+          {links.map(({ href, label }) => {
+            const active = isActive(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`block py-3 text-sm font-body border-b border-brand-border last:border-0 ${
+                  active
+                    ? "text-brand-green font-semibold"
+                    : "text-brand-muted hover:text-brand-green"
+                }`}
+                onClick={() => setOpen(false)}
+              >
+                {label}
+              </Link>
+            );
+          })}
           <a
             href={phoneHref}
             className="mt-4 flex items-center justify-center bg-brand-green text-white text-sm font-semibold font-body px-4 py-3 rounded-lg"

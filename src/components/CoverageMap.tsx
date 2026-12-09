@@ -1,22 +1,80 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { loadGoogleMaps } from "@/lib/googleMaps";
-import { SERVICE_AREA_CENTER, SERVICE_RINGS } from "@/lib/serviceArea";
+import { loadGoogleMaps, type GoogleMapsNamespace } from "@/lib/googleMaps";
+import {
+  formatServiceAreaFee,
+  SERVICE_AREA_CENTER,
+  SERVICE_RINGS,
+  type ServiceRing,
+} from "@/lib/serviceArea";
 import { BUSINESS } from "@/lib/siteConfig";
+import type { CheckedLocation } from "./ZipChecker";
 
 const METERS_PER_MILE = 1609.344;
 const GOOGLE_MAPS_MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID?.trim() || "";
 
-export default function CoverageMap() {
+interface CoverageMapProps {
+  serviceRings?: readonly ServiceRing[];
+  selectedLocation?: CheckedLocation | null;
+  phoneDisplay?: string;
+}
+
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export default function CoverageMap({
+  serviceRings = SERVICE_RINGS,
+  selectedLocation = null,
+  phoneDisplay = BUSINESS.phoneDisplay,
+}: CoverageMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
-  const [requested, setRequested] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const mapInstanceRef = useRef<InstanceType<GoogleMapsNamespace["maps"]["Map"]> | null>(null);
+  const googleRef = useRef<GoogleMapsNamespace | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const advancedMarkerCtorRef = useRef<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const locationMarkerRef = useRef<any>(null);
+  const locationInfoRef = useRef<InstanceType<GoogleMapsNamespace["maps"]["InfoWindow"]> | null>(null);
+
+  const [inView, setInView] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [mapReady, setMapReady] = useState(false);
+
+  // Auto-load when the map container enters (or nears) the viewport — zero extra clicks.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || inView) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setInView(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [inView]);
 
   useEffect(() => {
-    if (!requested) return;
+    if (!inView) return;
 
     let active = true;
     setLoading(true);
@@ -25,6 +83,7 @@ export default function CoverageMap() {
     loadGoogleMaps()
       .then(async (google) => {
         if (!active || !mapRef.current) return;
+        googleRef.current = google;
 
         const center = {
           lat: SERVICE_AREA_CENTER.lat,
@@ -47,6 +106,7 @@ export default function CoverageMap() {
             AdvancedMarkerElement = null;
           }
         }
+        advancedMarkerCtorRef.current = AdvancedMarkerElement;
 
         if (!active || !mapRef.current) return;
 
@@ -76,24 +136,26 @@ export default function CoverageMap() {
         }
 
         const map = new google.maps.Map(mapRef.current, mapOptions);
+        mapInstanceRef.current = map;
 
+        const maxRingMiles = serviceRings[serviceRings.length - 1]?.maxMiles ?? 100;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         let outerCircle: any = null;
 
-        [...SERVICE_RINGS].reverse().forEach((ring) => {
+        [...serviceRings].reverse().forEach((ring) => {
           const circle = new google.maps.Circle({
             center,
             radius: ring.maxMiles * METERS_PER_MILE,
             strokeColor: ring.color,
             strokeOpacity: 0.95,
-            strokeWeight: ring.maxMiles === 100 ? 3 : 2,
+            strokeWeight: ring.maxMiles === maxRingMiles ? 3 : 2,
             fillColor: ring.fillColor,
             fillOpacity: 0.2,
             clickable: false,
             map,
           });
 
-          if (ring.maxMiles === 100) outerCircle = circle;
+          if (ring.maxMiles === maxRingMiles) outerCircle = circle;
         });
 
         const infoWindow = new google.maps.InfoWindow({
@@ -135,6 +197,7 @@ export default function CoverageMap() {
 
         if (outerCircle?.getBounds()) map.fitBounds(outerCircle.getBounds(), 28);
         setLoading(false);
+        setMapReady(true);
       })
       .catch(() => {
         if (active) {
@@ -146,53 +209,98 @@ export default function CoverageMap() {
     return () => {
       active = false;
     };
-  }, [requested, attempt]);
+  }, [inView, attempt, serviceRings]);
 
-  if (!requested) {
-    return (
-      <div className="bg-brand-surface flex flex-col items-center justify-center h-full min-h-[480px] p-8 text-center">
-        {/* Lightweight concentric-ring preview graphic — zero external API calls until clicked */}
-        <svg
-          width="180"
-          height="180"
-          viewBox="0 0 180 180"
-          fill="none"
-          aria-hidden="true"
-          className="mb-5"
-        >
-          <circle cx="90" cy="90" r="82" fill="#F3DDE2" fillOpacity="0.4" stroke="#7B3441" strokeWidth="1.5" />
-          <circle cx="90" cy="90" r="66" fill="#FBE4D5" fillOpacity="0.45" stroke="#9A4E19" strokeWidth="1.5" />
-          <circle cx="90" cy="90" r="50" fill="#FFF0CF" fillOpacity="0.5" stroke="#8F5900" strokeWidth="1.5" />
-          <circle cx="90" cy="90" r="34" fill="#DCE8F8" fillOpacity="0.55" stroke="#2B5FA6" strokeWidth="1.5" />
-          <circle cx="90" cy="90" r="18" fill="#DFF0D8" fillOpacity="0.8" stroke="#1A5C00" strokeWidth="2" />
-          <circle cx="90" cy="90" r="5" fill="#1A5C00" stroke="#ffffff" strokeWidth="2" />
-        </svg>
+  // Drop/update a pin whenever the customer checks an address or ZIP on /coverage.
+  useEffect(() => {
+    if (!mapReady || !mapInstanceRef.current || !googleRef.current) return;
 
-        <span className="section-label">Interactive Southern California Map</span>
-        <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-2">
-          100-Mile Coverage Centered in Eastvale
-        </h2>
-        <p className="font-body text-brand-muted text-sm max-w-md leading-relaxed mb-6">
-          Explore the five 20-mile distance bands from {SERVICE_AREA_CENTER.address} across the Inland Empire,
-          Orange County, Los Angeles, and San Diego.
-        </p>
+    const map = mapInstanceRef.current;
+    const google = googleRef.current;
+    const AdvancedMarkerElement = advancedMarkerCtorRef.current;
 
-        <button
-          type="button"
-          onClick={() => setRequested(true)}
-          className="font-body font-semibold text-sm bg-brand-green text-white px-6 py-3 rounded-lg hover:bg-brand-green-dk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 focus-visible:ring-offset-2 transition-colors"
-        >
-          Load interactive coverage map
-        </button>
-      </div>
-    );
-  }
+    // Clear previous customer pin & info window.
+    if (locationInfoRef.current?.close) {
+      locationInfoRef.current.close();
+      locationInfoRef.current = null;
+    }
+    if (locationMarkerRef.current) {
+      if (typeof locationMarkerRef.current.setMap === "function") {
+        locationMarkerRef.current.setMap(null);
+      } else {
+        locationMarkerRef.current.map = null;
+      }
+      locationMarkerRef.current = null;
+    }
+
+    if (!selectedLocation) return;
+
+    const position = { lat: selectedLocation.lat, lng: selectedLocation.lng };
+    const feeText = selectedLocation.ring
+      ? formatServiceAreaFee(selectedLocation.ring.fee)
+      : "Outside regular coverage — call to confirm";
+    const pinColor = selectedLocation.ring?.color ?? "#7B3441";
+
+    const infoWindow = new google.maps.InfoWindow({
+      content: `<div style="font-family:Arial,sans-serif;line-height:1.4;padding:2px 4px"><strong>${escapeHtml(selectedLocation.label)}</strong><br>~${Math.round(selectedLocation.distanceMiles)} mi from Eastvale &middot; <strong>${escapeHtml(feeText)}</strong></div>`,
+    });
+    locationInfoRef.current = infoWindow;
+
+    if (AdvancedMarkerElement) {
+      const pin = document.createElement("div");
+      pin.style.width = "16px";
+      pin.style.height = "16px";
+      pin.style.borderRadius = "9999px";
+      pin.style.backgroundColor = pinColor;
+      pin.style.border = "3px solid #ffffff";
+      pin.style.boxShadow = "0 2px 6px rgba(0,0,0,0.4)";
+
+      const marker = new AdvancedMarkerElement({
+        position,
+        map,
+        title: selectedLocation.label,
+        content: pin,
+      });
+      marker.addListener("click", () => infoWindow.open({ anchor: marker, map }));
+      infoWindow.open({ anchor: marker, map });
+      locationMarkerRef.current = marker;
+    } else if (google.maps.Marker) {
+      const marker = new google.maps.Marker({
+        position,
+        map,
+        title: selectedLocation.label,
+        icon: {
+          path: google.maps.SymbolPath.CIRCLE,
+          scale: 8,
+          fillColor: pinColor,
+          fillOpacity: 1,
+          strokeColor: "#ffffff",
+          strokeWeight: 3,
+        },
+      });
+      marker.addListener("click", () => infoWindow.open(map, marker));
+      infoWindow.open(map, marker);
+      locationMarkerRef.current = marker;
+    }
+
+    if (google.maps.LatLngBounds) {
+      const bounds = new google.maps.LatLngBounds();
+      bounds.extend({ lat: SERVICE_AREA_CENTER.lat, lng: SERVICE_AREA_CENTER.lng });
+      bounds.extend(position);
+      map.fitBounds(bounds, 72);
+    } else if (map.panTo) {
+      map.panTo(position);
+    }
+  }, [mapReady, selectedLocation]);
 
   if (loadError) {
     return (
-      <div className="bg-brand-surface flex flex-col items-center justify-center h-full min-h-[480px] p-8 text-center gap-4">
+      <div
+        ref={containerRef}
+        className="bg-brand-surface flex flex-col items-center justify-center h-full min-h-[480px] p-8 text-center gap-4"
+      >
         <p className="font-body text-brand-muted text-sm max-w-md">
-          The coverage map is temporarily unavailable. Call or text {BUSINESS.phoneDisplay} to confirm your service-area fee.
+          The coverage map is temporarily unavailable. Call or text {phoneDisplay} to confirm your service-area fee.
         </p>
         <button
           type="button"
@@ -206,7 +314,7 @@ export default function CoverageMap() {
   }
 
   return (
-    <div className="relative w-full h-full min-h-[480px]">
+    <div ref={containerRef} className="relative w-full h-full min-h-[480px]">
       {loading && (
         <div className="absolute inset-0 z-10 bg-brand-surface flex items-center justify-center">
           <p className="font-body text-brand-muted text-sm">Loading interactive coverage map…</p>

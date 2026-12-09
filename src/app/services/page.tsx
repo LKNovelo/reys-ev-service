@@ -105,9 +105,22 @@ export default async function ServicesPage() {
         <section className="py-16 px-5 bg-white">
           <div className="max-w-5xl mx-auto">
             <span className="section-label">Core Services</span>
-            <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-10">
+            <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-4">
               Services and Prices
             </h2>
+
+            {/* Mobile convenience & travel-fee awareness note */}
+            <div className="bg-brand-surface border border-brand-border rounded-card px-5 py-4 mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="font-body text-brand-dark text-sm leading-relaxed">
+                <strong className="font-semibold">Mobile service that comes to you</strong> — home, office, or safe roadside across Southern California at reasonable travel rates (free within 20 miles of Eastvale, or meet Ray in Eastvale by appointment to skip the travel fee).
+              </p>
+              <Link
+                href="/coverage"
+                className="font-body font-semibold text-sm text-brand-green hover:text-brand-green-dk shrink-0 whitespace-nowrap"
+              >
+                Check your address →
+              </Link>
+            </div>
 
             {groups.length === 0 ? (
               <div className="rounded-card border border-brand-border bg-brand-surface p-6 text-center">
@@ -201,42 +214,33 @@ export default async function ServicesPage() {
               Every diagnostic appointment uses live Service Mode Plus and Toolbox 3 data to confirm the fault before quoting parts — and verify the fix before handoff.
             </p>
 
-            {/* Matched Before / After HV Battery Case Study */}
+            {/* Verified Battery Calibration & Range Estimate */}
             <div className="bg-brand-surface border border-brand-border rounded-card p-5 sm:p-6 mb-8">
-              <span className="section-label">Case Study · High-Voltage Battery Repair</span>
-              <h3 className="font-display font-semibold text-brand-dark text-xl tracking-wide mb-2">
-                Before &amp; After: High-Voltage Pack Service
-              </h3>
-              <p className="font-body text-brand-muted text-sm leading-relaxed mb-5 max-w-2xl">
-                Matched Service Mode Plus readings from the same vehicle: red failing cell modules triggering an &ldquo;HV Battery replacement recommended&rdquo; alert before service, followed by all green balanced modules after repair.
-              </p>
-              <div className="grid sm:grid-cols-2 gap-4">
-                <figure className="bg-white border border-brand-border rounded-card overflow-hidden">
-                  <Image
-                    src="/images/tesla-battery-health-before.webp"
-                    alt="Tesla Service Mode Plus screen before repair showing red failing high-voltage battery cells and HV battery replacement recommended alert"
-                    width={1400}
-                    height={1050}
-                    sizes="(max-width: 640px) 100vw, 480px"
-                    className="w-full h-56 sm:h-64 object-cover"
-                  />
-                  <figcaption className="px-4 py-3 font-body text-xs text-brand-dark border-t border-brand-border">
-                    <span className="font-semibold text-red-700 uppercase tracking-wider mr-2">Before</span>
-                    Failing cell modules flagged red in Service Mode Plus
-                  </figcaption>
-                </figure>
+              <div className="grid md:grid-cols-[1.1fr_1fr] gap-6 items-center">
+                <div>
+                  <span className="section-label">From Service Mode Plus · Battery Calibration</span>
+                  <h3 className="font-display font-semibold text-brand-dark text-xl tracking-wide mb-2">
+                    Successful Battery Calibration &amp; Verified Range Estimate
+                  </h3>
+                  <p className="font-body text-brand-muted text-sm leading-relaxed mb-3">
+                    When a battery management system drifts out of calibration, the vehicle can display a lower, more conservative range estimate than the pack&apos;s actual usable capacity.
+                  </p>
+                  <p className="font-body text-brand-muted text-sm leading-relaxed">
+                    Completing a proper battery calibration and health verification confirms balanced green cell modules across the pack and restores an accurate range estimate — so you know whether a drop in displayed miles is a calibration issue or real degradation.
+                  </p>
+                </div>
                 <figure className="bg-white border border-brand-border rounded-card overflow-hidden">
                   <Image
                     src="/images/tesla-battery-health-after.webp"
-                    alt="Tesla Service Mode Plus screen on the same vehicle after repair showing all green high-voltage battery cells and active charging"
+                    alt="Tesla Service Mode Plus screen showing all green high-voltage battery modules after successful battery calibration"
                     width={1400}
                     height={1050}
-                    sizes="(max-width: 640px) 100vw, 480px"
+                    sizes="(max-width: 768px) 100vw, 480px"
                     className="w-full h-56 sm:h-64 object-cover"
                   />
                   <figcaption className="px-4 py-3 font-body text-xs text-brand-dark border-t border-brand-border">
-                    <span className="font-semibold text-brand-green uppercase tracking-wider mr-2">After</span>
-                    Same vehicle after service — all pack modules green and charging
+                    <span className="font-semibold text-brand-green uppercase tracking-wider mr-2">Verified</span>
+                    All pack modules green after battery calibration, restoring an accurate range estimate
                   </figcaption>
                 </figure>
               </div>

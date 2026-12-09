@@ -25,6 +25,7 @@ export const BUSINESS = {
   phone: "+1-951-622-6222",
   phoneDisplay: "(951) 622-6222",
   phoneHref: "tel:+19516226222",
+  smsHref: "sms:+19516226222",
   email: "RaysEVService@gmail.com",
   emailHref: "mailto:RaysEVService@gmail.com",
   founder: "Ray Novelo",

@@ -4,7 +4,16 @@ export const SERVICE_AREA_CENTER = {
   lng: -117.5542494,
 } as const;
 
-export const SERVICE_RINGS = [
+export interface ServiceRing {
+  maxMiles: number;
+  range: string;
+  fee: number;
+  label: string;
+  color: string;
+  fillColor: string;
+}
+
+export const SERVICE_RINGS: readonly ServiceRing[] = [
   {
     maxMiles: 20,
     range: "Within 20 miles",
@@ -45,12 +54,15 @@ export const SERVICE_RINGS = [
     color: "#7B3441",
     fillColor: "#F3DDE2",
   },
-] as const;
+];
 
 export const EXTENDED_HOURS_FEE = 50;
 
-export function getServiceRing(distanceMiles: number) {
-  return SERVICE_RINGS.find(({ maxMiles }) => distanceMiles <= maxMiles) ?? null;
+export function getServiceRing(
+  distanceMiles: number,
+  rings: readonly ServiceRing[] = SERVICE_RINGS
+): ServiceRing | null {
+  return rings.find(({ maxMiles }) => distanceMiles <= maxMiles) ?? null;
 }
 
 export function distanceFromServiceCenter(lat: number, lng: number) {

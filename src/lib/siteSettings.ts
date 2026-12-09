@@ -39,6 +39,7 @@ export interface ResolvedSiteSettings {
   phone: string;
   phoneDisplay: string;
   phoneHref: string;
+  smsHref: string;
   email: string;
   emailHref: string;
   weekdayOpens: string;
@@ -75,6 +76,13 @@ function toTelHref(phone: string): string {
   return digits.length === 10 ? `tel:+1${digits}` : `tel:+${digits}`;
 }
 
+function toSmsHref(phone: string): string {
+  const digits = phone.replace(/[^\d+]/g, "");
+  if (!digits) return BUSINESS.smsHref;
+  if (digits.startsWith("+")) return `sms:${digits}`;
+  return digits.length === 10 ? `sms:+1${digits}` : `sms:+${digits}`;
+}
+
 function isValidTime(hhmm: string | undefined): hhmm is string {
   return Boolean(hhmm && /^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm));
 }
@@ -89,6 +97,11 @@ export const fetchSiteSettings = cache(async (): Promise<ResolvedSiteSettings> =
     : raw?.phoneDisplay?.trim()
       ? toTelHref(raw.phoneDisplay.trim())
       : BUSINESS.phoneHref;
+  const smsHref = raw?.phone?.trim()
+    ? toSmsHref(raw.phone.trim())
+    : raw?.phoneDisplay?.trim()
+      ? toSmsHref(raw.phoneDisplay.trim())
+      : BUSINESS.smsHref;
 
   const email = raw?.email?.trim() || BUSINESS.email;
   const emailHref = `mailto:${email}`;
@@ -146,6 +159,7 @@ export const fetchSiteSettings = cache(async (): Promise<ResolvedSiteSettings> =
     phone,
     phoneDisplay,
     phoneHref,
+    smsHref,
     email,
     emailHref,
     weekdayOpens,

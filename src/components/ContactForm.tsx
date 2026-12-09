@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import ZipChecker from "./ZipChecker";
+import ZipChecker, { type CheckedLocation } from "./ZipChecker";
+import { SERVICE_RINGS, type ServiceRing } from "@/lib/serviceArea";
 import { BUSINESS } from "@/lib/siteConfig";
 
 declare global {
@@ -69,6 +70,9 @@ type Status = "idle" | "sending" | "sent" | "error";
 
 interface ContactFormProps {
   serviceTitles?: string[];
+  serviceRings?: readonly ServiceRing[];
+  phoneDisplay?: string;
+  phoneHref?: string;
 }
 
 function buildYearOptions(): number[] {
@@ -80,9 +84,15 @@ function buildYearOptions(): number[] {
   return years;
 }
 
-export default function ContactForm({ serviceTitles = [] }: ContactFormProps) {
+export default function ContactForm({
+  serviceTitles = [],
+  serviceRings = SERVICE_RINGS,
+  phoneDisplay = BUSINESS.phoneDisplay,
+  phoneHref = BUSINESS.phoneHref,
+}: ContactFormProps) {
   const searchParams = useSearchParams();
   const formRef = useRef<HTMLFormElement>(null);
+  const locationInputRef = useRef<HTMLInputElement>(null);
   const turnstileRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
 
@@ -259,6 +269,12 @@ export default function ContactForm({ serviceTitles = [] }: ContactFormProps) {
     }
   }
 
+  function handleLocationChecked(checked: CheckedLocation) {
+    if (locationInputRef.current) {
+      locationInputRef.current.value = checked.isZipOnly ? checked.query : checked.label;
+    }
+  }
+
   // ── Success state ─────────────────────────────────────────────────────────
   if (status === "sent") {
     return (
@@ -310,9 +326,16 @@ export default function ContactForm({ serviceTitles = [] }: ContactFormProps) {
       <div className="bg-brand-surface border border-brand-border rounded-card p-4">
         <p className="font-body text-sm font-semibold text-brand-dark mb-1">Check if you&apos;re in our service area</p>
         <p className="font-body text-xs text-brand-muted mb-3 leading-relaxed">
-          Enter your zip to see your zone and any travel fee before booking.
+          Enter your street address or ZIP code to see your distance band and any travel fee before booking.
         </p>
-        <ZipChecker compact showCoverageLink />
+        <ZipChecker
+          compact
+          showCoverageLink
+          serviceRings={serviceRings}
+          phoneDisplay={phoneDisplay}
+          phoneHref={phoneHref}
+          onLocationFound={handleLocationChecked}
+        />
       </div>
 
       {/* Service type */}
@@ -383,11 +406,12 @@ export default function ContactForm({ serviceTitles = [] }: ContactFormProps) {
       {/* Location */}
       <div>
         <label htmlFor="location" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">
-          Your city or zip code <span className="font-normal text-brand-muted">— we confirm coverage before dispatch</span>
+          Your address, city, or zip code <span className="font-normal text-brand-muted">— we confirm coverage before dispatch</span>
         </label>
         <input
+          ref={locationInputRef}
           id="location" name="location" type="text"
-          placeholder="e.g. Anaheim, CA or 92801"
+          placeholder="e.g. 123 Main St, Anaheim, CA or 92801"
           className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40"
         />
       </div>

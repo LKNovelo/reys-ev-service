@@ -1,8 +1,7 @@
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import { CTABar } from "@/components/CTABlocks";
-import CoverageMap from "@/components/CoverageMap";
-import ZipChecker from "@/components/ZipChecker";
+import CoverageInteractive from "@/components/CoverageInteractive";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/siteConfig";
 import { fetchSiteSettings } from "@/lib/siteSettings";
@@ -65,61 +64,11 @@ export default async function CoveragePage() {
       <JsonLd data={faqSchema(faq)} />
       <Nav />
       <main id="main-content">
-        <section className="bg-brand-surface border-b border-brand-border px-5 py-14">
-          <div className="max-w-5xl mx-auto">
-            <span className="section-label">Mobile Service Area</span>
-            <h1 className="font-display font-semibold text-brand-dark text-4xl sm:text-5xl tracking-wide mb-4 max-w-3xl">
-              Check Your Mobile-Service Travel Fee
-            </h1>
-            <p className="font-body text-brand-muted text-lg leading-relaxed max-w-2xl mb-3">
-              Ray&apos;s EV Service is based in Eastvale. Travel fees are calculated in 20-mile
-              straight-line bands from the Eastvale service-area center. Enter your ZIP code
-              for an estimate; the exact appointment address determines the final fee.
-            </p>
-            <p className="font-body text-brand-dark text-sm font-semibold mb-8">
-              Service-area center: {SERVICE_AREA_CENTER.address}
-            </p>
-            <ZipChecker />
-          </div>
-        </section>
-
-        <section className="grid lg:grid-cols-[minmax(0,1fr)_340px] border-b border-brand-border bg-white">
-          <div className="lg:border-r border-brand-border">
-            <CoverageMap />
-          </div>
-
-          <div className="p-5 sm:p-7">
-            <span className="section-label">Distance Fees</span>
-            <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-2">
-              Five Simple Coverage Bands
-            </h2>
-            <p className="font-body text-brand-muted text-sm leading-relaxed mb-5">
-              The applicable fee is added to the quoted service price and confirmed before dispatch.
-            </p>
-
-            <div className="border border-brand-border rounded-card overflow-hidden">
-              {settings.serviceRings.map((ring) => (
-                <div key={ring.maxMiles} className="flex items-center gap-3 p-4 border-b border-brand-border last:border-0">
-                  <span
-                    className="w-3.5 h-3.5 rounded-full shrink-0"
-                    style={{ backgroundColor: ring.color }}
-                  />
-                  <div className="min-w-0">
-                    <p className="font-body font-semibold text-brand-dark text-sm">{ring.range}</p>
-                    <p className="font-body text-brand-muted text-xs">{ring.label}</p>
-                  </div>
-                  <span className="font-display font-semibold text-brand-dark text-lg ml-auto">
-                    ${ring.fee}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <p className="font-body text-brand-muted text-xs leading-relaxed mt-4">
-              Rings show straight-line distance. Your ZIP result is an estimate; the exact appointment address determines the final fee.
-            </p>
-          </div>
-        </section>
+        <CoverageInteractive
+          serviceRings={settings.serviceRings}
+          phoneDisplay={settings.phoneDisplay}
+          phoneHref={settings.phoneHref}
+        />
 
         <section className="py-16 px-5 bg-brand-surface border-b border-brand-border">
           <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-5">
@@ -163,7 +112,7 @@ export default async function CoveragePage() {
         </section>
 
         {/* Come-to-us option — the fee-avoidance path. */}
-        <section className="py-14 px-5 bg-white">
+        <section id="come-to-us" className="py-14 px-5 bg-white scroll-mt-20">
           <div className="max-w-4xl mx-auto">
             <div className="border-2 border-brand-green rounded-card p-6 sm:p-8 bg-brand-green-lt">
               <span className="section-label text-[#374151]">Another option</span>

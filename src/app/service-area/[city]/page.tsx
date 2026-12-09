@@ -9,6 +9,7 @@ import JsonLd, {
   cityServiceSchema,
 } from "@/components/JsonLd";
 import { BUSINESS, SITE_URL } from "@/lib/siteConfig";
+import { fetchSiteSettings } from "@/lib/siteSettings";
 import {
   SERVICE_AREA_CITIES_CONTENT,
   getCity,
@@ -67,9 +68,11 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
 
   const displayName = city.name.charAt(0).toUpperCase() + city.name.slice(1);
 
-  // Computed, never stored — always consistent with the coverage map.
+  const settings = await fetchSiteSettings();
+
+  // Computed, never stored — always consistent with the coverage map and Sanity settings.
   const miles = distanceFromServiceCenter(city.lat, city.lng);
-  const ring = getServiceRing(miles);
+  const ring = getServiceRing(miles, settings.serviceRings);
   const feeLabel = ring ? formatServiceAreaFee(ring.fee) : "Call to confirm";
   const roundedMiles = Math.round(miles);
 

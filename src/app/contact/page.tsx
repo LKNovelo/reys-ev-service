@@ -44,9 +44,13 @@ export default async function ContactPage() {
             <p className="font-body text-white/85 text-lg leading-relaxed max-w-xl mb-6">
               Call, text, email, or use the form below. Ray typically responds within one to two business hours. If the vehicle is stranded or unsafe to drive, call instead of waiting for the form.
             </p>
-            <div className="flex flex-wrap items-center gap-6">
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6">
               <a href={settings.phoneHref} className="font-body font-semibold text-brand-amber text-base hover:underline">
-                {settings.phoneDisplay} — call or text
+                Call {settings.phoneDisplay}
+              </a>
+              <span className="text-white/60" aria-hidden="true">·</span>
+              <a href={settings.smsHref} className="font-body font-semibold text-brand-amber text-base hover:underline">
+                Text Ray
               </a>
               <span className="text-white/60" aria-hidden="true">·</span>
               <a href={settings.emailHref} className="font-body font-semibold text-white/85 text-base hover:text-white transition-colors">
@@ -78,7 +82,12 @@ export default async function ContactPage() {
                 <div className="h-96 rounded-card bg-brand-surface border border-brand-border animate-pulse" />
               }
             >
-              <ContactForm serviceTitles={serviceTitles} />
+              <ContactForm
+                serviceTitles={serviceTitles}
+                serviceRings={settings.serviceRings}
+                phoneDisplay={settings.phoneDisplay}
+                phoneHref={settings.phoneHref}
+              />
             </Suspense>
           </div>
 
@@ -89,12 +98,61 @@ export default async function ContactPage() {
             <div className="bg-white rounded-card border border-brand-border p-5">
               <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide mb-4">Reach Ray Directly</h3>
               {[
-                { label: "Call or text", value: settings.phoneDisplay, sub: "Ray answers — not a call center", href: settings.phoneHref, bg: "bg-brand-green-lt" },
-                { label: "Email", value: settings.email, sub: "Good for non-urgent questions", href: settings.emailHref, bg: "bg-brand-blue-lt" },
-                { label: "Text fault codes", value: settings.phoneDisplay, sub: "We'll pre-screen before dispatch", href: settings.phoneHref, bg: "bg-amber-50" },
-              ].map(({ label, value, sub, href, bg }) => (
-                <a key={label} href={href} className={`flex items-center gap-3 py-3 border-b border-brand-border last:border-0 hover:opacity-80 transition-opacity`}>
-                  <div className={`w-9 h-9 rounded-lg ${bg} shrink-0`} />
+                {
+                  label: "Call",
+                  value: settings.phoneDisplay,
+                  sub: "Ray answers — not a call center",
+                  href: settings.phoneHref,
+                  bg: "bg-brand-green-lt text-brand-green",
+                  icon: (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path
+                        d="M2.5 4.2A1.7 1.7 0 0 1 4.2 2.5h2.5a1.5 1.5 0 0 1 1.44 1.09l.72 2.52a1.5 1.5 0 0 1-.42 1.5l-1.3 1.3a11.4 11.4 0 0 0 3.95 3.95l1.3-1.3a1.5 1.5 0 0 1 1.5-.42l2.52.72A1.5 1.5 0 0 1 17.5 13.3v2.5a1.7 1.7 0 0 1-1.7 1.7h-.8C8.37 17.5 2.5 11.63 2.5 5v-.8Z"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  ),
+                },
+                {
+                  label: "Text fault codes",
+                  value: settings.phoneDisplay,
+                  sub: "Send a photo or alert text to pre-screen",
+                  href: settings.smsHref,
+                  bg: "bg-amber-50 text-amber-800",
+                  icon: (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path
+                        d="M3.5 4.5h13a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H7.2L3.5 17.8V15H3.5A1.5 1.5 0 0 1 2 13.5V6a1.5 1.5 0 0 1 1.5-1.5Z"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path d="M6.5 9h7M6.5 11.8h4.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                    </svg>
+                  ),
+                },
+                {
+                  label: "Email",
+                  value: settings.email,
+                  sub: "Good for non-urgent questions",
+                  href: settings.emailHref,
+                  bg: "bg-brand-blue-lt text-brand-blue",
+                  icon: (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <rect x="2.5" y="4.5" width="15" height="11" rx="1.8" stroke="currentColor" strokeWidth="1.6" />
+                      <path d="M3.5 5.8 10 10.7l6.5-4.9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  ),
+                },
+              ].map(({ label, value, sub, href, bg, icon }) => (
+                <a key={label} href={href} className="flex items-center gap-3 py-3 border-b border-brand-border last:border-0 hover:opacity-80 transition-opacity">
+                  <div className={`w-9 h-9 rounded-lg ${bg} shrink-0 flex items-center justify-center`}>
+                    {icon}
+                  </div>
                   <div>
                     <p className="font-body text-xs text-brand-muted">{label}</p>
                     <p className="font-body font-semibold text-brand-dark text-sm">{value}</p>

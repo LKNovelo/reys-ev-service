@@ -86,7 +86,13 @@ export async function CTABar() {
           </Link>
         </div>
         <p className="font-body text-white/75 text-xs mt-6">
-          Call or text {settings.phoneDisplay}
+          <a href={settings.phoneHref} className="hover:text-white underline-offset-2 hover:underline">
+            Call
+          </a>{" "}
+          or{" "}
+          <a href={settings.smsHref} className="hover:text-white underline-offset-2 hover:underline">
+            text {settings.phoneDisplay}
+          </a>
         </p>
       </div>
     </section>
