@@ -6,6 +6,7 @@ export interface GoogleMapsNamespace {
     };
     Circle: new (options: Record<string, unknown>) => {
       getBounds: () => unknown;
+      setMap?: (map: unknown) => void;
     };
     LatLngBounds?: new () => {
       extend: (point: { lat: number; lng: number }) => void;

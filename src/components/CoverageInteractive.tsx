@@ -95,8 +95,8 @@ export default function CoverageInteractive({
 
           <p className="font-body text-brand-muted text-xs leading-relaxed mt-4">
             {usingDrivingDistance
-              ? "Each city dot is colored by its driving-distance fee band from Eastvale. Click any city dot to see its estimated miles and fee, or enter your street address above for the most accurate band."
-              : "Each city dot is colored by its estimated fee band from Eastvale. Enter your street address above for the most accurate band estimate; exact driving distance and fee are confirmed before dispatch."}
+              ? "Rings are shown as a visual reference and dismiss once you enter an address or ZIP above. Each city dot is colored by its driving-distance fee band from Eastvale—click any dot to see miles and fee. Exact fees are confirmed before dispatch."
+              : "Rings are shown as a visual reference and dismiss once you enter an address or ZIP above. Enter your street address for the most accurate driving-distance fee band; exact fees are confirmed before dispatch."}
           </p>
         </div>
       </section>

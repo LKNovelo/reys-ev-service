@@ -11,6 +11,7 @@ import {
 import { BUSINESS } from "@/lib/siteConfig";
 import type { CheckedLocation } from "./ZipChecker";
 
+const METERS_PER_MILE = 1609.344;
 const GOOGLE_MAPS_MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID?.trim() || "";
 
 export interface CityCoveragePoint {
@@ -53,6 +54,8 @@ export default function CoverageMap({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const locationMarkerRef = useRef<any>(null);
   const locationInfoRef = useRef<InstanceType<GoogleMapsNamespace["maps"]["InfoWindow"]> | null>(null);
+  const circlesRef = useRef<Array<InstanceType<GoogleMapsNamespace["maps"]["Circle"]>>>([]);
+  const defaultBoundsRef = useRef<unknown>(null);
 
   const [inView, setInView] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -148,6 +151,30 @@ export default function CoverageMap({
 
         const map = new google.maps.Map(mapRef.current, mapOptions);
         mapInstanceRef.current = map;
+
+        // Draw subtle concentric rings as an initial visual reference;
+        // they are dismissed once a customer checks a specific address or ZIP.
+        const maxRingMiles = serviceRings[serviceRings.length - 1]?.maxMiles ?? 100;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        let outerCircle: any = null;
+        const createdCircles: Array<InstanceType<GoogleMapsNamespace["maps"]["Circle"]>> = [];
+
+        [...serviceRings].reverse().forEach((ring) => {
+          const circle = new google.maps.Circle({
+            center,
+            radius: ring.maxMiles * METERS_PER_MILE,
+            strokeColor: ring.color,
+            strokeOpacity: 0.75,
+            strokeWeight: ring.maxMiles === maxRingMiles ? 2.5 : 1.5,
+            fillColor: ring.fillColor,
+            fillOpacity: 0.14,
+            clickable: false,
+            map,
+          });
+          createdCircles.push(circle);
+          if (ring.maxMiles === maxRingMiles) outerCircle = circle;
+        });
+        circlesRef.current = createdCircles;
 
         const bounds = google.maps.LatLngBounds
           ? new google.maps.LatLngBounds()
@@ -257,8 +284,12 @@ export default function CoverageMap({
           });
         }
 
-        if (bounds && cityPoints.some((p) => p.ring !== null)) {
-          map.fitBounds(bounds, 36);
+        const fitTarget =
+          outerCircle?.getBounds() ??
+          (bounds && cityPoints.some((p) => p.ring !== null) ? bounds : null);
+        defaultBoundsRef.current = fitTarget;
+        if (fitTarget) {
+          map.fitBounds(fitTarget, 28);
         }
         setLoading(false);
         setMapReady(true);
@@ -297,7 +328,18 @@ export default function CoverageMap({
       locationMarkerRef.current = null;
     }
 
-    if (!selectedLocation) return;
+    // Dismiss the visual reference rings while inspecting a searched address/ZIP,
+    // and restore them if the search is cleared.
+    circlesRef.current.forEach((circle) => {
+      circle.setMap?.(selectedLocation ? null : map);
+    });
+
+    if (!selectedLocation) {
+      if (defaultBoundsRef.current) {
+        map.fitBounds(defaultBoundsRef.current, 28);
+      }
+      return;
+    }
 
     const position = { lat: selectedLocation.lat, lng: selectedLocation.lng };
     const feeText = selectedLocation.ring
@@ -392,7 +434,7 @@ export default function CoverageMap({
         ref={mapRef}
         className="w-full h-full min-h-[480px]"
         role="region"
-        aria-label="Southern California mobile service coverage map with cities colored by driving-distance fee band from Eastvale"
+        aria-label="Southern California mobile service coverage map with reference distance rings and cities colored by driving-distance fee band from Eastvale"
       />
     </div>
   );

@@ -76,7 +76,7 @@ async function fetchGoogleRoutesDrivingMiles(
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
     throw new Error(
-      `Google Routes API error ${response.status}: ${detail.slice(0, 200)}`
+      `Google Routes API error ${response.status}: ${detail.slice(0, 600)}`
     );
   }
 

@@ -44,7 +44,7 @@ interface ZipCheckerProps {
   phoneDisplay?: string;
   phoneHref?: string;
   comeToUsHref?: string;
-  onLocationFound?: (location: CheckedLocation) => void;
+  onLocationFound?: (location: CheckedLocation | null) => void;
 }
 
 async function fetchTravelDistance(
@@ -360,8 +360,12 @@ export default function ZipChecker({
           aria-label="Street address, city, or ZIP code"
           value={query}
           onChange={(event) => {
-            setQuery(event.target.value);
+            const next = event.target.value;
+            setQuery(next);
             setResult(null);
+            if (!next.trim()) {
+              onLocationFound?.(null);
+            }
           }}
           onKeyDown={handleKeyDown}
           className={`font-body border border-brand-border rounded-lg px-4 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white ${

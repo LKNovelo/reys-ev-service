@@ -269,7 +269,8 @@ export default function ContactForm({
     }
   }
 
-  function handleLocationChecked(checked: CheckedLocation) {
+  function handleLocationChecked(checked: CheckedLocation | null) {
+    if (!checked) return;
     if (locationInputRef.current) {
       locationInputRef.current.value = checked.isZipOnly ? checked.query : checked.label;
     }
