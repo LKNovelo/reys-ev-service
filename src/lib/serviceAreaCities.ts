@@ -129,7 +129,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       },
       {
         q: "Is there a service-area fee in Corona?",
-        a: "No. Corona is about seven miles from the Eastvale service-area center — inside the 20-mile band, where no service-area fee applies.",
+        a: "No. Corona is about nine driving miles from the Eastvale service-area center — inside the 20-mile band, where no service-area fee applies.",
       },
     ],
   },
@@ -144,7 +144,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     intro:
       "Ontario brings a mix Ray sees nowhere else — residential Teslas, plus a steady number of cars tied to the airport and the logistics corridor along the 60 and the 10. Service happens at your driveway, your office, or the lot where the car is sitting.",
     route:
-      "North from Eastvale on Hamner or Milliken — barely eight miles. No freeway required, which makes timing unusually predictable.",
+      "North from Eastvale on Hamner or Milliken — about 12 driving miles. No freeway required, which makes timing unusually predictable.",
     localContext:
       "Two things shape Ontario calls. First, the same inland heat that drives HVAC and 12V failures across the IE. Second, airport proximity: people park long-term at ONT, come back to a car that won't wake up, and discover the 12V died while they were away. A Tesla that sits for two weeks in July with a marginal low-voltage battery frequently doesn't come back.",
     commonJobs: [
@@ -172,7 +172,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       },
       {
         q: "Is there a service-area fee in Ontario?",
-        a: "No. Ontario is roughly eight miles from the Eastvale service-area center — inside the 20-mile band, where no service-area fee applies.",
+        a: "No. Ontario is roughly 12 driving miles from the Eastvale service-area center — inside the 20-mile band, where no service-area fee applies.",
       },
     ],
   },
@@ -187,7 +187,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     intro:
       "Chino Hills has one of the higher Tesla concentrations per household in the Inland Empire. Almost all of the work here happens in the driveway \u2014 no drop-off, no service-center appointment three weeks out.",
     route:
-      "West from Eastvale on Limonite and up the 71, or across through Chino. About ten miles, and the 71 rarely gives trouble outside peak.",
+      "West from Eastvale on Limonite and up the 71, or across through Chino. About 12 driving miles, and the 71 rarely gives trouble outside peak.",
     localContext:
       "Chino Hills is hilly, which matters more for EVs than people expect. Sustained descents mean heavy regenerative braking use and very light friction brake use — great for pad life, but it lets rotors surface-rust and calipers seize from disuse, especially on cars that mostly do short local trips. It's one of the few places where Ray regularly recommends deliberately using the friction brakes.",
     commonJobs: [
@@ -211,7 +211,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     faqs: [
       {
         q: "Is there a service-area fee in Chino Hills?",
-        a: "No. Chino Hills is about ten miles from the Eastvale service-area center — inside the 20-mile band, where no service-area fee applies.",
+        a: "No. Chino Hills is about 12 driving miles from the Eastvale service-area center — inside the 20-mile band, where no service-area fee applies.",
       },
       {
         q: "Do you work in gated communities?",
@@ -254,7 +254,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     faqs: [
       {
         q: "What's the service-area fee for Anaheim?",
-        a: "Anaheim is about 23 miles from the Eastvale service-area center, which puts it in the 21–40 mile band — a $25 service-area fee. It's confirmed on the quote before dispatch and never added to the invoice afterward.",
+        a: "Anaheim is about 31 driving miles from the Eastvale service-area center, which puts it in the 21–40 mile band — a $25 service-area fee. It's confirmed on the quote before dispatch and never added to the invoice afterward.",
       },
       {
         q: "Do you cover the rest of Orange County?",
@@ -301,7 +301,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       },
       {
         q: "What's the service-area fee for Irvine?",
-        a: "Irvine is roughly 26 miles from the Eastvale service-area center, so it's in the 21–40 mile band with a $25 service-area fee, quoted before dispatch.",
+        a: "Irvine is roughly 33 driving miles from the Eastvale service-area center, so it's in the 21–40 mile band with a $25 service-area fee, quoted before dispatch.",
       },
     ],
   },
@@ -336,7 +336,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     intro:
       "The Inland Empire is home base for Ray's EV Service. Based in Eastvale, Ray covers Riverside and San Bernardino counties daily — bringing licensed Tesla Toolbox 3 diagnostics, inspections, and selected repairs straight to your driveway or workplace.",
     route:
-      "From the Eastvale service-area center near the 15 and 60 interchange, most core IE cities (Corona, Norco, Ontario, Chino Hills, Riverside, Rancho Cucamonga, and Fontana) sit inside the 20-mile $0 service-area band. Outlying areas like Redlands, Menifee, Murrieta, and Temecula run straight down the 15 or east on the 10 in the 21–40 mile band.",
+      "From the Eastvale service-area center near the 15 and 60 interchange, most core IE cities (Corona, Norco, Ontario, Chino Hills, Riverside, Rancho Cucamonga, and Fontana) sit inside the 20-mile $0 service-area band. Outlying areas like San Bernardino, Moreno Valley, Redlands, Menifee, and Murrieta sit in the 21–40 driving-mile ($25) band, with Temecula and Hemet in the 41–60 driving-mile ($50) band.",
     localContext:
       "Inland Empire Teslas face two consistent stressors: triple-digit summer heat from June through September and heavy freeway commuting on the 91, 15, 60, and 10. High ambient heat shortens 12V/16V low-voltage battery life and exposes marginal HVAC refrigerant charges, while 20,000+ mile commute years burn through the 50,000-mile bumper-to-bumper warranty quickly.",
     commonJobs: [
@@ -421,7 +421,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     faqs: [
       {
         q: "What is the service-area fee for Orange County?",
-        a: "Most of North and Central Orange County (including Yorba Linda, Anaheim, Fullerton, Orange, Tustin, Irvine, and Costa Mesa) is in the 21–40 mile band ($25). Parts of South OC such as San Clemente fall in the 41–60 mile band ($50). You can also meet Ray in Eastvale by appointment for $0 travel fee.",
+        a: "Most of North and Central Orange County (including Yorba Linda, Brea, Fullerton, Anaheim, Orange, Tustin, Santa Ana, Irvine, Garden Grove, Lake Forest, and Costa Mesa) is in the 21–40 driving-mile band ($25). Coastal and South OC cities such as Newport Beach, Huntington Beach, Mission Viejo, and San Clemente fall in the 41–60 driving-mile band ($50). You can also meet Ray in Eastvale by appointment for $0 travel fee.",
       },
       {
         q: "Can you inspect a used Tesla at a seller's home or dealer lot in OC?",
@@ -458,7 +458,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     intro:
       "Ray serves Tesla owners throughout Los Angeles County, from the Gateway Cities and Long Beach up through Downtown LA, Pasadena, the South Bay, and the San Fernando Valley. On-site diagnostics let you get clear answers without fighting traffic to a backed-up service center.",
     route:
-      "West via the 60, 10, or 91/105 corridors depending on the destination and time of day. East LA County and Gateway Cities (Whittier, Downey, Pomona) sit in the 21–40 mile ($25) band; Central LA, Long Beach, Pasadena, Burbank, Torrance, and the Valley sit in the 41–60 mile ($50) band.",
+      "West via the 60, 10, or 91/105 corridors depending on the destination and time of day. Eastern LA County cities like Whittier sit in the 21–40 driving-mile ($25) band; Downey, Pasadena, Downtown LA, Glendale, Burbank, Long Beach, and Torrance sit in the 41–60 driving-mile ($50) band; and Westside and Valley communities like Santa Monica, Sherman Oaks, Van Nuys, Northridge, Woodland Hills, and Santa Clarita fall in the 61–80 driving-mile ($75) band.",
     localContext:
       "LA County combines stop-and-go freeway wear, tight urban parking, and long service-center lead times. Owners often call when an alert pops up in a residential garage or workplace lot and towing out of a tight structure is difficult — or when they want an independent second opinion before committing to a major repair quote.",
     commonJobs: [
@@ -482,7 +482,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     faqs: [
       {
         q: "What is the service-area fee for Los Angeles County?",
-        a: "East LA County cities (such as Pomona, Whittier, and Downey) are typically in the 21–40 mile band ($25). Central LA, Pasadena, Glendale, Burbank, Long Beach, Torrance, Santa Monica, and most of the San Fernando Valley fall in the 41–60 mile band ($50). Enter your ZIP on the coverage page for an instant estimate.",
+        a: "Eastern LA County cities (such as Pomona at $0, and Whittier at $25) are closest to Eastvale. Downey, Pasadena, Downtown LA, Glendale, Burbank, Long Beach, and Torrance fall in the 41–60 driving-mile band ($50), while Santa Monica, Sherman Oaks, Van Nuys, Northridge, Woodland Hills, and Santa Clarita fall in the 61–80 driving-mile band ($75). Enter your address or ZIP on the coverage page for an instant estimate.",
       },
       {
         q: "Should I book Remote Diagnostics first if I am farther west in LA?",
@@ -519,7 +519,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     intro:
       "The San Gabriel Valley sits right across the county line from Eastvale, making it one of the easiest LA County corridors for Ray to reach. From Diamond Bar and Walnut through West Covina, Glendora, Arcadia, and Pasadena, diagnostics happen right in your driveway.",
     route:
-      "West from Eastvale on the 60 or north-west on the 71 to the 10 and 210 corridors. Eastern SGV cities (Pomona, Diamond Bar, Walnut, San Dimas, La Verne) are right at the edge of the 20-mile band ($0–$25), and central/western SGV (West Covina, Glendora, Arcadia, Pasadena) sits cleanly in the 21–40 mile ($25) band.",
+      "West from Eastvale on the 60 or north-west on the 71 to the 10 and 210 corridors. Eastern SGV cities like Pomona sit inside the 20-mile $0 band, central SGV (West Covina, Covina, Glendora, Arcadia) sits in the 21–40 driving-mile ($25) band, and Pasadena sits in the 41–60 driving-mile ($50) band.",
     localContext:
       "San Gabriel Valley Tesla owners mix daily 10/60/210 freeway commutes with foothill grades and summer valley heat. Common calls range from pre-purchase inspections on used Model 3 and Model Y vehicles to summer HVAC performance drops, 12V battery replacements, and charging-system faults.",
     commonJobs: [
@@ -543,7 +543,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     faqs: [
       {
         q: "What is the service-area fee for the San Gabriel Valley?",
-        a: "Eastern SGV communities closest to Eastvale (parts of Pomona, Diamond Bar, and Walnut) can fall within 20 miles ($0 fee), while West Covina, Covina, Glendora, Arcadia, Monrovia, Alhambra, and Pasadena are in the 21–40 mile band ($25). Exact fees are confirmed before dispatch.",
+        a: "Eastern SGV closest to Eastvale (including Pomona and parts of Diamond Bar and Walnut) can fall within 20 driving miles ($0 fee), central SGV (West Covina, Covina, Glendora, Arcadia, Monrovia) sits in the 21–40 driving-mile band ($25), and Pasadena sits in the 41–60 driving-mile band ($50). Exact fees are confirmed before dispatch.",
       },
       {
         q: "Do you work in residential driveways and foothill neighborhoods?",
@@ -577,7 +577,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
     intro:
       "Ray serves San Diego County on scheduled service days — call or submit a request to book a day with him. From North County coastal communities like Oceanside, Carlsbad, and Encinitas through Escondido, Poway, and the San Diego metro, licensed Toolbox 3 diagnostics and inspections happen right where your Tesla is parked.",
     route:
-      "San Diego County appointments are booked on scheduled service days, with Ray coordinating arrival windows directly with customers. Travel fees follow the same 20-mile driving-distance bands measured from the Eastvale service-area center — North County cities along the I-15 and SR-78 corridors typically fall in the 61–80 driving mile ($75) band, with central and southern San Diego County in the 81–100 driving mile ($100) band.",
+      "San Diego County appointments are booked on scheduled service days, with Ray coordinating arrival windows directly with customers. Travel fees follow the same 20-mile driving-distance bands measured from the Eastvale service-area center — North County cities (Vista, San Marcos, Escondido, Oceanside, Carlsbad) sit in the 61–80 driving-mile ($75) band, coastal and inland communities like Poway and Encinitas sit in the 81–100 driving-mile ($100) band, and locations just past 100 driving miles (such as downtown San Diego, El Cajon, and Chula Vista) are quoted when booking a scheduled service day.",
     localContext:
       "San Diego County has one of Southern California's highest Tesla concentrations, combining coastal commuters, warmer inland valleys in Escondido, Poway, and El Cajon, and an active private-party used-Tesla market. Owners regularly book ahead on scheduled service days for pre-purchase inspections, pre-warranty checks before 50,000 miles, and on-site fault diagnosis without leaving their car at a service center.",
     commonJobs: [
@@ -605,7 +605,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       },
       {
         q: "How are travel fees calculated in San Diego County?",
-        a: "San Diego County uses the same 20-mile driving-distance bands as the rest of Southern California, measured from 12571 Limonite Ave in Eastvale (61–80 driving miles is $75; 81–100 driving miles is $100). Enter your address or ZIP on the coverage page for an estimate; Ray confirms the exact fee before dispatch.",
+        a: "San Diego County uses the same 20-mile driving-distance bands as the rest of Southern California, measured from 12571 Limonite Ave in Eastvale (61–80 driving miles is $75; 81–100 driving miles is $100; locations beyond 100 driving miles are confirmed when booking a scheduled service day). Enter your address or ZIP on the coverage page for an estimate; Ray confirms the exact fee before dispatch.",
       },
     ],
   },
