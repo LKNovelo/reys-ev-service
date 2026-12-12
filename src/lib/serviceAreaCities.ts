@@ -473,7 +473,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       {
         title: "Remote pre-visit triage",
         detail:
-          "Start with owner-authorized Remote Diagnostics ($75, credited toward eligible on-site work) to confirm scope and parts before dispatch.",
+          "Start with owner-authorized Remote Diagnostics ($100, credited toward eligible on-site work) to confirm scope and parts before dispatch.",
       },
     ],
     nearby: ["san-gabriel-valley", "orange-county", "inland-empire"],
@@ -484,7 +484,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       },
       {
         q: "Should I book Remote Diagnostics first if I am farther west in LA?",
-        a: "Often yes. Remote Diagnostics ($75) lets Ray review your vehicle's live alerts via owner-authorized Toolbox 3 access before driving out — confirming whether a mobile visit, specific part, or Tesla warranty claim is the best move.",
+        a: "Often yes. Remote Diagnostics ($100) lets Ray review your vehicle's live alerts via owner-authorized Toolbox 3 access before driving out — confirming whether a mobile visit, specific part, or Tesla warranty claim is the best move.",
       },
     ],
   },
