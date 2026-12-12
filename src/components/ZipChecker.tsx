@@ -24,12 +24,14 @@ export interface CheckedLocation {
   query: string;
   isZipOnly: boolean;
   distanceMiles: number;
+  distanceSource: "driving" | "straight-line";
   ring: ServiceRing | null;
 }
 
 interface CoverageResult {
   ring: ServiceRing | null;
   distanceMiles?: number;
+  distanceSource?: "driving" | "straight-line";
   resolvedLabel?: string;
   isZipOnly?: boolean;
   message: string;
@@ -45,18 +47,55 @@ interface ZipCheckerProps {
   onLocationFound?: (location: CheckedLocation) => void;
 }
 
-function buildResult(
+async function fetchTravelDistance(
   latitude: number,
   longitude: number,
+  signal: AbortSignal
+): Promise<{ miles: number; source: "driving" | "straight-line" }> {
+  try {
+    const params = new URLSearchParams({
+      lat: latitude.toFixed(4),
+      lng: longitude.toFixed(4),
+    });
+    const response = await fetch(`/api/travel-distance?${params.toString()}`, {
+      headers: { Accept: "application/json" },
+      signal,
+    });
+    if (response.ok) {
+      const data = (await response.json()) as {
+        miles?: number;
+        source?: string;
+      };
+      if (
+        typeof data.miles === "number" &&
+        Number.isFinite(data.miles) &&
+        (data.source === "driving" || data.source === "straight-line")
+      ) {
+        return { miles: data.miles, source: data.source };
+      }
+    }
+  } catch {
+    // Fall back to straight-line distance below.
+  }
+
+  return {
+    miles: distanceFromServiceCenter(latitude, longitude),
+    source: "straight-line",
+  };
+}
+
+function buildResult(
+  distanceMiles: number,
+  distanceSource: "driving" | "straight-line",
   rings: readonly ServiceRing[],
   {
     isZipOnly,
     resolvedLabel,
   }: { isZipOnly: boolean; resolvedLabel?: string }
 ): { result: CoverageResult; distanceMiles: number; ring: ServiceRing | null } {
-  const distanceMiles = distanceFromServiceCenter(latitude, longitude);
   const ring = getServiceRing(distanceMiles, rings);
   const maxMiles = rings[rings.length - 1]?.maxMiles ?? 100;
+  const milesUnit = distanceSource === "driving" ? "driving miles" : "miles";
   const subject = isZipOnly
     ? "This ZIP code"
     : resolvedLabel
@@ -70,9 +109,10 @@ function buildResult(
       result: {
         ring: null,
         distanceMiles,
+        distanceSource,
         resolvedLabel,
         isZipOnly,
-        message: `${subject} is about ${Math.round(distanceMiles)} miles from our Eastvale service-area center and outside our regular ${maxMiles}-mile coverage. Call Ray—availability may vary by job and schedule.`,
+        message: `${subject} is about ${Math.round(distanceMiles)} ${milesUnit} from our Eastvale service-area center and outside our regular ${maxMiles}-mile coverage. Call Ray—availability may vary by job and schedule.`,
       },
     };
   }
@@ -83,9 +123,10 @@ function buildResult(
     result: {
       ring,
       distanceMiles,
+      distanceSource,
       resolvedLabel,
       isZipOnly,
-      message: `${subject} is about ${Math.round(distanceMiles)} miles from our Eastvale service-area center. Your estimated travel fee is ${formatServiceAreaFee(ring.fee).toLowerCase()}.`,
+      message: `${subject} is about ${Math.round(distanceMiles)} ${milesUnit} from our Eastvale service-area center. Your estimated travel fee is ${formatServiceAreaFee(ring.fee).toLowerCase()}.`,
     },
   };
 }
@@ -203,27 +244,6 @@ export default function ZipChecker({
     const cleanedZip = trimmed.replace(/\s/g, "");
     const isFiveDigitZip = /^\d{5}$/.test(cleanedZip);
 
-    // 1. Instant local lookup for Southern California 5-digit ZIP codes.
-    if (isFiveDigitZip) {
-      const localCoords = SOCAL_ZIPS[cleanedZip];
-      if (localCoords) {
-        const built = buildResult(localCoords[0], localCoords[1], serviceRings, {
-          isZipOnly: true,
-        });
-        setResult(built.result);
-        onLocationFound?.({
-          lat: localCoords[0],
-          lng: localCoords[1],
-          label: `ZIP ${cleanedZip}`,
-          query: cleanedZip,
-          isZipOnly: true,
-          distanceMiles: built.distanceMiles,
-          ring: built.ring,
-        });
-        return;
-      }
-    }
-
     setChecking(true);
     setResult(null);
 
@@ -232,23 +252,37 @@ export default function ZipChecker({
 
     try {
       if (isFiveDigitZip) {
-        // Timed fallback for non-SoCal US ZIP codes.
-        const response = await fetch(`https://api.zippopotam.us/us/${cleanedZip}`, {
-          headers: { Accept: "application/json" },
-          signal: controller.signal,
-        });
-        if (!response.ok) throw new Error("ZIP code not found");
+        let latitude: number;
+        let longitude: number;
 
-        const data = (await response.json()) as {
-          places?: Array<{ latitude?: string; longitude?: string }>;
-        };
-        const latitude = Number(data.places?.[0]?.latitude);
-        const longitude = Number(data.places?.[0]?.longitude);
-        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-          throw new Error("ZIP code coordinates unavailable");
+        // 1. Instant local coordinate lookup for Southern California 5-digit ZIP codes.
+        const localCoords = SOCAL_ZIPS[cleanedZip];
+        if (localCoords) {
+          [latitude, longitude] = localCoords;
+        } else {
+          // Timed fallback for non-SoCal US ZIP codes.
+          const response = await fetch(`https://api.zippopotam.us/us/${cleanedZip}`, {
+            headers: { Accept: "application/json" },
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error("ZIP code not found");
+
+          const data = (await response.json()) as {
+            places?: Array<{ latitude?: string; longitude?: string }>;
+          };
+          latitude = Number(data.places?.[0]?.latitude);
+          longitude = Number(data.places?.[0]?.longitude);
+          if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+            throw new Error("ZIP code coordinates unavailable");
+          }
         }
 
-        const built = buildResult(latitude, longitude, serviceRings, {
+        const distance = await fetchTravelDistance(
+          latitude,
+          longitude,
+          controller.signal
+        );
+        const built = buildResult(distance.miles, distance.source, serviceRings, {
           isZipOnly: true,
         });
         setResult(built.result);
@@ -259,6 +293,7 @@ export default function ZipChecker({
           query: cleanedZip,
           isZipOnly: true,
           distanceMiles: built.distanceMiles,
+          distanceSource: distance.source,
           ring: built.ring,
         });
         return;
@@ -277,7 +312,12 @@ export default function ZipChecker({
         return;
       }
 
-      const built = buildResult(geocoded.lat, geocoded.lng, serviceRings, {
+      const distance = await fetchTravelDistance(
+        geocoded.lat,
+        geocoded.lng,
+        controller.signal
+      );
+      const built = buildResult(distance.miles, distance.source, serviceRings, {
         isZipOnly: false,
         resolvedLabel: geocoded.label,
       });
@@ -289,6 +329,7 @@ export default function ZipChecker({
         query: trimmed,
         isZipOnly: false,
         distanceMiles: built.distanceMiles,
+        distanceSource: distance.source,
         ring: built.ring,
       });
     } catch {
@@ -377,9 +418,13 @@ export default function ZipChecker({
           <p className="font-body text-sm text-brand-dark leading-relaxed">{result.message}</p>
           {result.ring && (
             <p className="font-body text-[11px] text-[#374151] mt-1">
-              {result.isZipOnly
-                ? `Estimate based on the ZIP-code center — enter your street address for a more exact distance from ${SERVICE_AREA_CENTER.address}.`
-                : `Estimate based on straight-line distance from ${SERVICE_AREA_CENTER.address}; exact fee is confirmed before dispatch.`}
+              {result.distanceSource === "driving"
+                ? result.isZipOnly
+                  ? `Estimate based on driving distance to the ZIP-code center — enter your street address for a more exact distance from ${SERVICE_AREA_CENTER.address}.`
+                  : `Estimate based on driving distance from ${SERVICE_AREA_CENTER.address}; exact fee is confirmed before dispatch.`
+                : result.isZipOnly
+                  ? `Estimate based on straight-line distance to the ZIP-code center — exact driving distance and fee are confirmed before dispatch.`
+                  : `Estimate based on straight-line distance from ${SERVICE_AREA_CENTER.address}; exact driving distance and fee are confirmed before dispatch.`}
             </p>
           )}
           {result.ring && result.ring.fee > 0 && (

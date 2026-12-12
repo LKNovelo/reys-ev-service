@@ -27,6 +27,7 @@ export interface GoogleMapsNamespace {
     InfoWindow: new (options: { content: string }) => {
       open: (optionsOrMap: unknown, anchor?: unknown) => void;
       close?: () => void;
+      setContent?: (content: string) => void;
     };
     Marker?: new (options: Record<string, unknown>) => {
       addListener: (event: string, handler: () => void) => void;

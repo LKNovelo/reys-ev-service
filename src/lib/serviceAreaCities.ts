@@ -27,6 +27,8 @@ export interface ServiceAreaCity {
   lng: number;
   /** Optional list of notable cities covered (used on regional hub pages). */
   citiesCovered?: string[];
+  /** Optional short label for regions served on scheduled service days (e.g. San Diego County). */
+  scheduledDaysNote?: string;
   /** Meta description. Must be distinct per page. */
   metaDescription: string;
   /** Opening paragraph — lead with something true about this area. */
@@ -354,11 +356,11 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Full Service Mode Plus and Toolbox 3 inspection with written findings before 50k miles or before buying a used Tesla.",
       },
     ],
-    nearby: ["corona", "riverside", "ontario", "chino-hills", "orange-county"],
+    nearby: ["corona", "riverside", "ontario", "chino-hills", "orange-county", "san-diego-county"],
     faqs: [
       {
         q: "Which Inland Empire cities have no service-area fee?",
-        a: "Any address within 20 straight-line miles of 12571 Limonite Ave in Eastvale has no service-area fee — including Corona, Eastvale, Norco, Jurupa Valley, Riverside, Ontario, Chino, Chino Hills, Rancho Cucamonga, Upland, and Fontana.",
+        a: "Any address within 20 driving miles of 12571 Limonite Ave in Eastvale has no service-area fee — including Corona, Eastvale, Norco, Jurupa Valley, Riverside, Ontario, Chino, Chino Hills, Rancho Cucamonga, Upland, and Fontana.",
       },
       {
         q: "Do you serve Temecula, Murrieta, and Redlands?",
@@ -415,7 +417,7 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
           "Fault-code troubleshooting, charging issues, and low-voltage battery replacement without a tow truck.",
       },
     ],
-    nearby: ["anaheim", "irvine", "inland-empire", "los-angeles-county"],
+    nearby: ["anaheim", "irvine", "inland-empire", "los-angeles-county", "san-diego-county"],
     faqs: [
       {
         q: "What is the service-area fee for Orange County?",
@@ -546,6 +548,64 @@ export const SERVICE_AREA_CITIES_CONTENT: ServiceAreaCity[] = [
       {
         q: "Do you work in residential driveways and foothill neighborhoods?",
         a: "Yes — as long as there is a safe, level spot to park and work alongside the vehicle. Let Ray know if your street has tight parking or a steep incline when booking.",
+      },
+    ],
+  },
+  {
+    slug: "san-diego-county",
+    name: "San Diego County",
+    kind: "region",
+    schemaAreaType: "AdministrativeArea",
+    county: "San Diego County",
+    lat: 33.1434,
+    lng: -117.1661,
+    scheduledDaysNote: "Scheduled service days · driving-mile fee bands",
+    citiesCovered: [
+      "Oceanside",
+      "Carlsbad",
+      "Vista",
+      "San Marcos",
+      "Escondido",
+      "Encinitas",
+      "Poway",
+      "El Cajon",
+      "San Diego",
+      "Chula Vista",
+    ],
+    metaDescription:
+      "Mobile Tesla diagnostics, pre-purchase inspections, and repair in San Diego County on scheduled service days — Oceanside, Carlsbad, Escondido, Encinitas, and San Diego.",
+    intro:
+      "Ray serves San Diego County on scheduled service days — call or submit a request to book a day with him. From North County coastal communities like Oceanside, Carlsbad, and Encinitas through Escondido, Poway, and the San Diego metro, licensed Toolbox 3 diagnostics and inspections happen right where your Tesla is parked.",
+    route:
+      "San Diego County appointments are booked on scheduled service days, with Ray coordinating arrival windows directly with customers. Travel fees follow the same 20-mile driving-distance bands measured from the Eastvale service-area center — North County cities along the I-15 and SR-78 corridors typically fall in the 61–80 driving mile ($75) band, with central and southern San Diego County in the 81–100 driving mile ($100) band.",
+    localContext:
+      "San Diego County has one of Southern California's highest Tesla concentrations, combining coastal commuters, warmer inland valleys in Escondido, Poway, and El Cajon, and an active private-party used-Tesla market. Owners regularly book ahead on scheduled service days for pre-purchase inspections, pre-warranty checks before 50,000 miles, and on-site fault diagnosis without leaving their car at a service center.",
+    commonJobs: [
+      {
+        title: "Pre-purchase Tesla inspections",
+        detail:
+          "Full Toolbox 3 fault history, battery state-of-health review, and written report before buying a used Tesla — coordinated directly with you or the seller.",
+      },
+      {
+        title: "On-site EV & high-voltage diagnostics",
+        detail:
+          "Service Mode Plus and Toolbox 3 troubleshooting for charging faults, dash alerts, and independent second opinions at your home or workplace.",
+      },
+      {
+        title: "12V / 16V battery & HVAC service",
+        detail:
+          "On-site low-voltage battery replacement and EPA Section 609 certified cooling-performance testing booked on a scheduled service day.",
+      },
+    ],
+    nearby: ["orange-county", "inland-empire"],
+    faqs: [
+      {
+        q: "How do I book mobile Tesla service in San Diego County?",
+        a: "Ray serves San Diego County on scheduled service days. Call or text (951) 622-6222 — or send a request through the contact form — to reserve a spot on an upcoming San Diego County service day.",
+      },
+      {
+        q: "How are travel fees calculated in San Diego County?",
+        a: "San Diego County uses the same 20-mile driving-distance bands as the rest of Southern California, measured from 12571 Limonite Ave in Eastvale (61–80 driving miles is $75; 81–100 driving miles is $100). Enter your address or ZIP on the coverage page for an estimate; Ray confirms the exact fee before dispatch.",
       },
     ],
   },

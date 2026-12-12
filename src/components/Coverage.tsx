@@ -29,7 +29,7 @@ export default async function Coverage() {
             Check your address or ZIP code
           </p>
           <p className="font-body text-brand-muted text-xs mb-3 leading-relaxed">
-            Entering a street address gives the most accurate ring estimate if you&apos;re near the edge of a ZIP code.
+            Entering a street address gives the most accurate driving-distance estimate if you&apos;re near the edge of a ZIP code.
           </p>
           <ZipChecker
             serviceRings={settings.serviceRings}

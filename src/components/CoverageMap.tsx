@@ -11,11 +11,21 @@ import {
 import { BUSINESS } from "@/lib/siteConfig";
 import type { CheckedLocation } from "./ZipChecker";
 
-const METERS_PER_MILE = 1609.344;
 const GOOGLE_MAPS_MAP_ID = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID?.trim() || "";
+
+export interface CityCoveragePoint {
+  name: string;
+  lat: number;
+  lng: number;
+  miles: number;
+  source: "driving" | "straight-line";
+  ring: ServiceRing | null;
+  slug?: string;
+}
 
 interface CoverageMapProps {
   serviceRings?: readonly ServiceRing[];
+  cityPoints?: readonly CityCoveragePoint[];
   selectedLocation?: CheckedLocation | null;
   phoneDisplay?: string;
 }
@@ -30,6 +40,7 @@ function escapeHtml(input: string): string {
 
 export default function CoverageMap({
   serviceRings = SERVICE_RINGS,
+  cityPoints = [],
   selectedLocation = null,
   phoneDisplay = BUSINESS.phoneDisplay,
 }: CoverageMapProps) {
@@ -138,64 +149,117 @@ export default function CoverageMap({
         const map = new google.maps.Map(mapRef.current, mapOptions);
         mapInstanceRef.current = map;
 
-        const maxRingMiles = serviceRings[serviceRings.length - 1]?.maxMiles ?? 100;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let outerCircle: any = null;
+        const bounds = google.maps.LatLngBounds
+          ? new google.maps.LatLngBounds()
+          : null;
+        bounds?.extend(center);
 
-        [...serviceRings].reverse().forEach((ring) => {
-          const circle = new google.maps.Circle({
-            center,
-            radius: ring.maxMiles * METERS_PER_MILE,
-            strokeColor: ring.color,
-            strokeOpacity: 0.95,
-            strokeWeight: ring.maxMiles === maxRingMiles ? 3 : 2,
-            fillColor: ring.fillColor,
-            fillOpacity: 0.2,
-            clickable: false,
-            map,
-          });
+        const sharedInfoWindow = new google.maps.InfoWindow({ content: "" });
 
-          if (ring.maxMiles === maxRingMiles) outerCircle = circle;
+        // Plot cities colored by driving-distance fee band instead of circles.
+        cityPoints.forEach((point) => {
+          if (!point.ring) return;
+
+          const position = { lat: point.lat, lng: point.lng };
+          bounds?.extend(position);
+
+          const milesLabel =
+            point.source === "driving"
+              ? `~${Math.round(point.miles)} driving mi`
+              : `~${Math.round(point.miles)} mi (est.)`;
+          const feeText = formatServiceAreaFee(point.ring.fee);
+          const pageLink = point.slug
+            ? `<div style="margin-top:4px"><a href="/service-area/${escapeHtml(point.slug)}" style="color:#1A5C00;font-weight:600;text-decoration:underline">View ${escapeHtml(point.name)} details &rarr;</a></div>`
+            : "";
+          const infoHtml = `<div style="font-family:Arial,sans-serif;line-height:1.4;padding:2px 4px"><strong>${escapeHtml(point.name)}</strong><br>${milesLabel} from Eastvale &middot; <strong>${escapeHtml(feeText)}</strong>${pageLink}</div>`;
+
+          if (AdvancedMarkerElement) {
+            const dot = document.createElement("div");
+            dot.style.width = "12px";
+            dot.style.height = "12px";
+            dot.style.borderRadius = "9999px";
+            dot.style.backgroundColor = point.ring.color;
+            dot.style.border = "2px solid #ffffff";
+            dot.style.boxShadow = "0 1px 3px rgba(0,0,0,0.35)";
+            dot.style.cursor = "pointer";
+
+            const marker = new AdvancedMarkerElement({
+              position,
+              map,
+              title: `${point.name} — ${feeText}`,
+              content: dot,
+            });
+            marker.addListener("click", () => {
+              sharedInfoWindow.setContent?.(infoHtml);
+              sharedInfoWindow.open({ anchor: marker, map });
+            });
+          } else if (google.maps.Marker) {
+            const marker = new google.maps.Marker({
+              position,
+              map,
+              title: `${point.name} — ${feeText}`,
+              icon: {
+                path: google.maps.SymbolPath.CIRCLE,
+                scale: 6,
+                fillColor: point.ring.color,
+                fillOpacity: 0.95,
+                strokeColor: "#ffffff",
+                strokeWeight: 2,
+              },
+            });
+            marker.addListener("click", () => {
+              sharedInfoWindow.setContent?.(infoHtml);
+              sharedInfoWindow.open(map, marker);
+            });
+          }
         });
 
-        const infoWindow = new google.maps.InfoWindow({
-          content: `<div style="font-family:Arial,sans-serif;line-height:1.35;padding:2px 4px"><strong>Service-area center</strong><br>${SERVICE_AREA_CENTER.address}</div>`,
-        });
+        const centerInfoHtml = `<div style="font-family:Arial,sans-serif;line-height:1.35;padding:2px 4px"><strong>Service-area center</strong><br>${escapeHtml(SERVICE_AREA_CENTER.address)}</div>`;
 
         if (AdvancedMarkerElement) {
           const pin = document.createElement("div");
-          pin.style.width = "18px";
-          pin.style.height = "18px";
+          pin.style.width = "20px";
+          pin.style.height = "20px";
           pin.style.borderRadius = "9999px";
           pin.style.backgroundColor = "#1A5C00";
           pin.style.border = "3px solid #ffffff";
-          pin.style.boxShadow = "0 1px 4px rgba(0,0,0,0.35)";
+          pin.style.boxShadow = "0 0 0 2px #1A5C00, 0 2px 5px rgba(0,0,0,0.35)";
 
           const marker = new AdvancedMarkerElement({
             position: center,
             map,
             title: `Service-area center: ${SERVICE_AREA_CENTER.address}`,
             content: pin,
+            zIndex: 50,
           });
-          marker.addListener("click", () => infoWindow.open({ anchor: marker, map }));
+          marker.addListener("click", () => {
+            sharedInfoWindow.setContent?.(centerInfoHtml);
+            sharedInfoWindow.open({ anchor: marker, map });
+          });
         } else if (google.maps.Marker) {
           const marker = new google.maps.Marker({
             position: center,
             map,
+            zIndex: 50,
             title: `Service-area center: ${SERVICE_AREA_CENTER.address}`,
             icon: {
               path: google.maps.SymbolPath.CIRCLE,
-              scale: 9,
+              scale: 10,
               fillColor: "#1A5C00",
               fillOpacity: 1,
               strokeColor: "#ffffff",
               strokeWeight: 3,
             },
           });
-          marker.addListener("click", () => infoWindow.open(map, marker));
+          marker.addListener("click", () => {
+            sharedInfoWindow.setContent?.(centerInfoHtml);
+            sharedInfoWindow.open(map, marker);
+          });
         }
 
-        if (outerCircle?.getBounds()) map.fitBounds(outerCircle.getBounds(), 28);
+        if (bounds && cityPoints.some((p) => p.ring !== null)) {
+          map.fitBounds(bounds, 36);
+        }
         setLoading(false);
         setMapReady(true);
       })
@@ -209,7 +273,7 @@ export default function CoverageMap({
     return () => {
       active = false;
     };
-  }, [inView, attempt, serviceRings]);
+  }, [inView, attempt, serviceRings, cityPoints]);
 
   // Drop/update a pin whenever the customer checks an address or ZIP on /coverage.
   useEffect(() => {
@@ -241,8 +305,12 @@ export default function CoverageMap({
       : "Outside regular coverage — call to confirm";
     const pinColor = selectedLocation.ring?.color ?? "#7B3441";
 
+    const milesLabel =
+      selectedLocation.distanceSource === "driving"
+        ? `~${Math.round(selectedLocation.distanceMiles)} driving mi`
+        : `~${Math.round(selectedLocation.distanceMiles)} mi`;
     const infoWindow = new google.maps.InfoWindow({
-      content: `<div style="font-family:Arial,sans-serif;line-height:1.4;padding:2px 4px"><strong>${escapeHtml(selectedLocation.label)}</strong><br>~${Math.round(selectedLocation.distanceMiles)} mi from Eastvale &middot; <strong>${escapeHtml(feeText)}</strong></div>`,
+      content: `<div style="font-family:Arial,sans-serif;line-height:1.4;padding:2px 4px"><strong>${escapeHtml(selectedLocation.label)}</strong><br>${milesLabel} from Eastvale &middot; <strong>${escapeHtml(feeText)}</strong></div>`,
     });
     locationInfoRef.current = infoWindow;
 
@@ -324,7 +392,7 @@ export default function CoverageMap({
         ref={mapRef}
         className="w-full h-full min-h-[480px]"
         role="region"
-        aria-label="Southern California mobile service coverage map with 20-mile rings centered in Eastvale"
+        aria-label="Southern California mobile service coverage map with cities colored by driving-distance fee band from Eastvale"
       />
     </div>
   );
