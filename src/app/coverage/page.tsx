@@ -3,18 +3,19 @@ import Footer from "@/components/Footer";
 import { CTABar } from "@/components/CTABlocks";
 import CoverageInteractive from "@/components/CoverageInteractive";
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/siteConfig";
+import { pageMeta, SERVICE_AREA_CITIES } from "@/lib/siteConfig";
 import { fetchSiteSettings } from "@/lib/siteSettings";
 import JsonLd, { faqSchema } from "@/components/JsonLd";
 import Link from "next/link";
-import {
-  SERVICE_AREA_CENTER,
-  distanceFromServiceCenter,
-} from "@/lib/serviceArea";
+import { SERVICE_AREA_CENTER } from "@/lib/serviceArea";
+import { getBatchTravelDistances } from "@/lib/travelDistance";
 import {
   SERVICE_AREA_CITIES_ONLY,
   SERVICE_AREA_REGIONS_ONLY,
 } from "@/lib/serviceAreaCities";
+import type { CityCoveragePoint } from "@/components/CoverageMap";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = pageMeta({
   title: "Southern California Mobile Tesla Service Area and Fees",
@@ -28,14 +29,37 @@ export default async function CoveragePage() {
   const findRing = (distanceMiles: number) =>
     settings.serviceRings.find(({ maxMiles }) => distanceMiles <= maxMiles) ?? null;
 
+  const citySlugByName = new Map(
+    SERVICE_AREA_CITIES_ONLY.map(({ name, slug }) => [name.toLowerCase(), slug])
+  );
+
+  const [citiesWithDistance, regionsWithDistance, featuredCitiesWithDistance] =
+    await Promise.all([
+      getBatchTravelDistances(SERVICE_AREA_CITIES),
+      getBatchTravelDistances(SERVICE_AREA_REGIONS_ONLY),
+      getBatchTravelDistances(SERVICE_AREA_CITIES_ONLY),
+    ]);
+
+  const cityPoints: CityCoveragePoint[] = citiesWithDistance.map((city) => ({
+    name: city.name,
+    lat: city.lat,
+    lng: city.lng,
+    miles: city.miles,
+    source: city.source,
+    ring: findRing(city.miles),
+    slug: citySlugByName.get(city.name.toLowerCase()),
+  }));
+
+  const usingDrivingDistance = cityPoints.some((p) => p.source === "driving");
+
   const faq = [
     {
       q: "How is my service-area fee calculated?",
-      a: `Fees are based on straight-line distance from our service-area center at ${SERVICE_AREA_CENTER.address}. We confirm the exact service address and fee before dispatch.`,
+      a: `Fees are based on driving distance from our service-area center at ${SERVICE_AREA_CENTER.address}. We confirm the exact service address and fee before dispatch.`,
     },
     {
       q: "Is there a fee within 20 miles?",
-      a: "No. Appointments within 20 miles of the service-area center have no service-area fee.",
+      a: "No. Appointments within 20 driving miles of the service-area center have no service-area fee.",
     },
     {
       q: "Can I come to you instead of paying a service-area fee?",
@@ -51,7 +75,7 @@ export default async function CoveragePage() {
     },
     {
       q: "What if I am more than 100 miles away?",
-      a: "Call or text Ray. Locations beyond 100 miles are outside the regular coverage area, but availability may vary depending on the repair and schedule.",
+      a: "Call or text Ray. Locations beyond 100 driving miles are outside the regular coverage area, but availability may vary depending on the repair and schedule.",
     },
     {
       q: "My car cannot be driven—can you still come?",
@@ -66,6 +90,8 @@ export default async function CoveragePage() {
       <main id="main-content">
         <CoverageInteractive
           serviceRings={settings.serviceRings}
+          cityPoints={cityPoints}
+          usingDrivingDistance={usingDrivingDistance}
           phoneDisplay={settings.phoneDisplay}
           phoneHref={settings.phoneHref}
         />
@@ -158,8 +184,8 @@ export default async function CoveragePage() {
               Regional guides covering freeway corridors, typical distance bands, and common Tesla service calls.
             </p>
             <div className="grid sm:grid-cols-2 gap-3 mb-12">
-              {SERVICE_AREA_REGIONS_ONLY.map(({ slug, name, county, lat, lng }) => {
-                const ring = findRing(distanceFromServiceCenter(lat, lng));
+              {regionsWithDistance.map(({ slug, name, county, miles, scheduledDaysNote }) => {
+                const ring = findRing(miles);
                 const displayName = name.charAt(0).toUpperCase() + name.slice(1);
                 return (
                   <Link
@@ -172,7 +198,13 @@ export default async function CoveragePage() {
                     </p>
                     <p className="font-body text-brand-muted text-xs mt-0.5">{county}</p>
                     <p className="font-body text-brand-green text-xs font-semibold mt-2">
-                      {ring?.fee === 0 ? "Core area — $0 fee within 20 mi" : `Typical band from $${ring?.fee}`}
+                      {scheduledDaysNote
+                        ? scheduledDaysNote
+                        : ring?.fee === 0
+                          ? "Core area — $0 fee within 20 driving mi"
+                          : ring
+                            ? `Typical band from $${ring.fee}`
+                            : "Call to confirm"}
                     </p>
                   </Link>
                 );
@@ -187,8 +219,8 @@ export default async function CoveragePage() {
               Distance, fee, and the jobs we see most often in each city.
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {SERVICE_AREA_CITIES_ONLY.map(({ slug, name, county, lat, lng }) => {
-                const ring = findRing(distanceFromServiceCenter(lat, lng));
+              {featuredCitiesWithDistance.map(({ slug, name, county, miles }) => {
+                const ring = findRing(miles);
                 return (
                   <Link
                     key={slug}
@@ -200,7 +232,11 @@ export default async function CoveragePage() {
                     </p>
                     <p className="font-body text-brand-muted text-xs mt-0.5">{county}</p>
                     <p className="font-body text-brand-green text-xs font-semibold mt-2">
-                      {ring?.fee === 0 ? "No service-area fee" : `$${ring?.fee} service-area fee`}
+                      {ring?.fee === 0
+                        ? "No service-area fee"
+                        : ring
+                          ? `$${ring.fee} service-area fee`
+                          : "Call to confirm"}
                     </p>
                   </Link>
                 );

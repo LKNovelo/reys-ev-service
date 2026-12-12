@@ -15,12 +15,14 @@ import {
   getCity,
 } from "@/lib/serviceAreaCities";
 import {
-  distanceFromServiceCenter,
   getServiceRing,
   formatServiceAreaFee,
   SERVICE_AREA_CENTER,
 } from "@/lib/serviceArea";
+import { getTravelDistance } from "@/lib/travelDistance";
 import type { Metadata } from "next";
+
+export const revalidate = 3600;
 
 interface PageProps {
   params: Promise<{ city: string }>;
@@ -70,8 +72,9 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
 
   const settings = await fetchSiteSettings();
 
-  // Computed, never stored — always consistent with the coverage map and Sanity settings.
-  const miles = distanceFromServiceCenter(city.lat, city.lng);
+  // Computed via cached Google Routes driving distance (with straight-line fallback)
+  // so every city/region page stays consistent with the coverage map and Sanity settings.
+  const { miles, source } = await getTravelDistance(city.lat, city.lng);
   const ring = getServiceRing(miles, settings.serviceRings);
   const feeLabel = ring ? formatServiceAreaFee(ring.fee) : "Call to confirm";
   const roundedMiles = Math.round(miles);
@@ -131,7 +134,9 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
                   ~{roundedMiles} mi
                 </p>
                 <p className="font-body text-brand-muted text-xs mt-1">
-                  From the Eastvale service-area center
+                  {source === "driving"
+                    ? "Driving distance from Eastvale"
+                    : "From the Eastvale service-area center"}
                 </p>
               </div>
               <div className="bg-white border border-brand-border rounded-card p-4">
@@ -144,10 +149,12 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
               </div>
               <div className="bg-white border border-brand-border rounded-card p-4">
                 <p className="font-display font-semibold text-brand-green text-2xl">
-                  On-site
+                  {city.scheduledDaysNote ? "Scheduled days" : "On-site"}
                 </p>
                 <p className="font-body text-brand-muted text-xs mt-1">
-                  Home, office, or safe roadside
+                  {city.scheduledDaysNote
+                    ? "Book a scheduled service day with Ray"
+                    : "Home, office, or safe roadside"}
                 </p>
               </div>
             </div>
@@ -331,7 +338,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
               ))}
             </div>
             <p className="font-body text-brand-muted text-sm leading-relaxed">
-              Not in {city.name}? Ray covers a 100-mile radius from the Eastvale
+              Not in {city.name}? Ray covers up to 100 driving miles from the Eastvale
               service-area center at {SERVICE_AREA_CENTER.address}.{" "}
               <Link href="/coverage" className="text-brand-green font-semibold hover:underline">
                 Check your ZIP on the coverage map

@@ -1,18 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import CoverageMap from "./CoverageMap";
+import CoverageMap, { type CityCoveragePoint } from "./CoverageMap";
 import ZipChecker, { type CheckedLocation } from "./ZipChecker";
 import { SERVICE_AREA_CENTER, type ServiceRing } from "@/lib/serviceArea";
 
 interface CoverageInteractiveProps {
   serviceRings: readonly ServiceRing[];
+  cityPoints: readonly CityCoveragePoint[];
+  usingDrivingDistance: boolean;
   phoneDisplay: string;
   phoneHref: string;
 }
 
 export default function CoverageInteractive({
   serviceRings,
+  cityPoints,
+  usingDrivingDistance,
   phoneDisplay,
   phoneHref,
 }: CoverageInteractiveProps) {
@@ -28,7 +32,7 @@ export default function CoverageInteractive({
           </h1>
           <p className="font-body text-brand-muted text-lg leading-relaxed max-w-2xl mb-3">
             Ray&apos;s EV Service is based in Eastvale. Travel fees are calculated in 20-mile
-            straight-line bands from the Eastvale service-area center. Enter your street address
+            driving-distance bands from the Eastvale service-area center. Enter your street address
             or ZIP code for an estimate; your exact appointment address determines the final fee.
           </p>
           <p className="font-body text-brand-dark text-sm font-semibold mb-8">
@@ -48,6 +52,7 @@ export default function CoverageInteractive({
         <div className="lg:border-r border-brand-border">
           <CoverageMap
             serviceRings={serviceRings}
+            cityPoints={cityPoints}
             selectedLocation={selectedLocation}
             phoneDisplay={phoneDisplay}
           />
@@ -89,7 +94,9 @@ export default function CoverageInteractive({
           </div>
 
           <p className="font-body text-brand-muted text-xs leading-relaxed mt-4">
-            Rings show straight-line distance. Enter your street address above for the most accurate band estimate; the exact appointment address determines the final fee.
+            {usingDrivingDistance
+              ? "Rings are shown as a visual reference and dismiss once you enter an address or ZIP above. Each city dot is colored by its driving-distance fee band from Eastvale—click any dot to see miles and fee. Exact fees are confirmed before dispatch."
+              : "Rings are shown as a visual reference and dismiss once you enter an address or ZIP above. Enter your street address for the most accurate driving-distance fee band; exact fees are confirmed before dispatch."}
           </p>
         </div>
       </section>

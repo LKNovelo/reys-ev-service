@@ -40,7 +40,7 @@ export default async function BlogPage() {
               <span className="text-white/60" aria-hidden="true">·</span>
               <span className="text-white/85">U.S. Marine veteran</span>
               <span className="text-white/60" aria-hidden="true">·</span>
-              <span className="text-white/85">Mobile EV repair across Southern California (100-mile radius)</span>
+              <span className="text-white/85">Mobile EV repair across Southern California (up to 100 driving miles)</span>
             </div>
           </div>
         </div>
