@@ -93,7 +93,7 @@ export default async function ServicesPage() {
             </p>
             <div className="flex flex-wrap gap-2">
               {["Qualified independent repairer", "Tesla Toolbox 3 access", "EPA Section 609 certified", "Veteran-owned"].map((t) => (
-                <span key={t} className="font-body text-xs font-semibold bg-white border border-brand-border text-brand-muted px-3 py-1.5 rounded-full">
+                <span key={t} className="font-body text-xs font-semibold bg-brand-canvas border border-brand-border text-brand-muted px-3 py-1.5 rounded-full">
                   {t}
                 </span>
               ))}
@@ -102,7 +102,7 @@ export default async function ServicesPage() {
         </div>
 
         {/* Service cards */}
-        <section className="py-16 px-5 bg-white">
+        <section className="py-16 px-5 bg-brand-canvas">
           <div className="max-w-5xl mx-auto">
             <span className="section-label">Core Services</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-4">
@@ -116,7 +116,7 @@ export default async function ServicesPage() {
               </p>
               <Link
                 href="/coverage"
-                className="font-body font-semibold text-sm text-brand-green hover:text-brand-green-dk shrink-0 whitespace-nowrap"
+                className="font-body font-semibold text-sm text-brand-green hover:underline shrink-0 whitespace-nowrap"
               >
                 Check your address →
               </Link>
@@ -129,7 +129,7 @@ export default async function ServicesPage() {
                 </p>
                 <a
                   href={BUSINESS.phoneHref}
-                  className="font-body inline-flex items-center justify-center bg-brand-green text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors"
+                  className="font-body inline-flex items-center justify-center bg-brand-action text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors"
                 >
                   Call {BUSINESS.phoneDisplay}
                 </a>
@@ -158,7 +158,7 @@ export default async function ServicesPage() {
                       }`}
                     >
                       {featured && (
-                        <span className="font-body text-[10px] font-semibold bg-brand-green text-white px-2.5 py-1 rounded-full mb-3 self-start">
+                        <span className="font-body text-[10px] font-semibold bg-brand-action text-white px-2.5 py-1 rounded-full mb-3 self-start">
                           Most requested
                         </span>
                       )}
@@ -189,7 +189,7 @@ export default async function ServicesPage() {
                       </div>
                       <Link
                         href={`/contact?service=${encodeURIComponent(title)}`}
-                        className="font-body text-xs font-semibold text-brand-green hover:text-brand-green-dk mt-3 inline-flex items-center gap-1 transition-colors"
+                        className="font-body text-xs font-semibold text-brand-green hover:underline mt-3 inline-flex items-center gap-1 transition-colors"
                       >
                         Book this service →
                       </Link>
@@ -204,7 +204,7 @@ export default async function ServicesPage() {
         </section>
 
         {/* From the field — real diagnostic & repair photography */}
-        <section className="py-16 px-5 bg-white border-t border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-t border-brand-border">
           <div className="max-w-5xl mx-auto">
             <span className="section-label">From the Field</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-3">
@@ -229,7 +229,7 @@ export default async function ServicesPage() {
                     Completing a proper battery calibration and health verification confirms balanced green cell modules across the pack and restores an accurate range estimate — so you know whether a drop in displayed miles is a calibration issue or real degradation.
                   </p>
                 </div>
-                <figure className="bg-white border border-brand-border rounded-card overflow-hidden">
+                <figure className="bg-brand-canvas border border-brand-border rounded-card overflow-hidden">
                   <Image
                     src="/images/tesla-battery-health-after.webp"
                     alt="Tesla Service Mode Plus screen showing all green high-voltage battery modules after successful battery calibration"
@@ -248,7 +248,7 @@ export default async function ServicesPage() {
 
             {/* Additional diagnostic & HV work photos */}
             <div className="grid sm:grid-cols-3 gap-5">
-              <figure className="bg-white border border-brand-border rounded-card overflow-hidden flex flex-col">
+              <figure className="bg-brand-canvas border border-brand-border rounded-card overflow-hidden flex flex-col">
                 <Image
                   src="/images/tesla-service-mode-bms-overview.webp"
                   alt="Tesla Service Mode charging and BMS overview showing green High Voltage Interlock Loop, pack contactors, and charge port status"
@@ -262,7 +262,7 @@ export default async function ServicesPage() {
                   Live HVIL, pack contactor, and charge-port telemetry checked in Service Mode.
                 </figcaption>
               </figure>
-              <figure className="bg-white border border-brand-border rounded-card overflow-hidden flex flex-col">
+              <figure className="bg-brand-canvas border border-brand-border rounded-card overflow-hidden flex flex-col">
                 <Image
                   src="/images/tesla-hvac-routine-passed.webp"
                   alt="Tesla Service Mode HVAC System Performance Test displaying Routine Passed with a green checkmark"
@@ -276,7 +276,7 @@ export default async function ServicesPage() {
                   Post-service thermal routine verification after certified refrigerant work.
                 </figcaption>
               </figure>
-              <figure className="bg-white border border-brand-border rounded-card overflow-hidden flex flex-col">
+              <figure className="bg-brand-canvas border border-brand-border rounded-card overflow-hidden flex flex-col">
                 <Image
                   src="/images/ray-high-voltage-wiring.webp"
                   alt="Ray Novelo servicing orange high-voltage wiring and connections in the rear trunk area of an electric vehicle"
@@ -321,7 +321,7 @@ export default async function ServicesPage() {
         </section>
 
         {/* Warranty note */}
-        <section className="py-16 px-5 bg-white border-t border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-t border-brand-border">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">Before You Book</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-3">

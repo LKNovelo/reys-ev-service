@@ -5,7 +5,7 @@ import { fetchSiteSettings } from "@/lib/siteSettings";
 /* ── About / Ray strip ─────────────────────────────────────── */
 export function AboutStrip() {
   return (
-    <section className="py-16 px-5 bg-white border-t border-brand-border">
+    <section className="py-16 px-5 bg-brand-canvas border-t border-brand-border">
       <div className="max-w-6xl mx-auto grid md:grid-cols-[1fr_340px] gap-10 items-center">
         <div>
           <span className="section-label">The Person Behind the Van</span>
@@ -74,7 +74,7 @@ export async function CTABar() {
         <div className="flex flex-wrap gap-3 justify-center">
           <a
             href={settings.phoneHref}
-            className="bg-brand-amber text-brand-dark font-body font-semibold text-base px-7 py-3.5 rounded-lg hover:brightness-95 transition-all"
+            className="bg-brand-amber text-brand-ink font-body font-semibold text-base px-7 py-3.5 rounded-lg hover:brightness-95 transition-all"
           >
             Call {settings.phoneDisplay}
           </a>

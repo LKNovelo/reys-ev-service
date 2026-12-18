@@ -199,21 +199,21 @@ const ptComponents: PortableTextComponents = {
         <p className="font-body text-[10px] font-semibold text-brand-green uppercase tracking-wider mb-2 flex items-center gap-1.5">
           Field Note: Ray Novelo
         </p>
-        <p className="font-body text-sm leading-relaxed" style={{ color: "#1a3a0a" }}>
+        <p className="font-body text-sm leading-relaxed text-brand-green-ink">
           {value.body}
         </p>
       </div>
     ),
     warningNote: ({ value }) => (
-      <div className="border-l-4 border-brand-amber bg-amber-50 rounded-r-lg px-5 py-4 my-6">
-        <p className="font-body text-[10px] font-semibold text-amber-800 uppercase tracking-wider mb-2">
+      <div className="border-l-4 border-brand-amber bg-brand-amber-lt rounded-r-lg px-5 py-4 my-6">
+        <p className="font-body text-[10px] font-semibold text-brand-amber-ink uppercase tracking-wider mb-2">
           ⚠ {value.heading || "Warning"}
         </p>
-        <p className="font-body text-sm leading-relaxed text-amber-900">{value.body}</p>
+        <p className="font-body text-sm leading-relaxed text-brand-amber-ink">{value.body}</p>
       </div>
     ),
     faultCodeBlock: ({ value }) => (
-      <div className="bg-brand-dark rounded-lg p-4 my-5">
+      <div className="bg-brand-ink rounded-lg p-4 my-5">
         <p className="font-body text-[10px] font-semibold text-gray-300 uppercase tracking-wider mb-3">
           Relevant Fault Codes
         </p>
@@ -245,7 +245,7 @@ const ptComponents: PortableTextComponents = {
         </div>
         <a
           href={BUSINESS.phoneHref}
-          className="font-body font-semibold text-sm bg-brand-green text-white px-4 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors whitespace-nowrap shrink-0"
+          className="font-body font-semibold text-sm bg-brand-action text-white px-4 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors whitespace-nowrap shrink-0"
         >
           Call or text Ray
         </a>
@@ -310,7 +310,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <main id="main-content">
 
         {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="bg-white border-b border-brand-border px-5 py-3">
+        <nav aria-label="Breadcrumb" className="bg-brand-canvas border-b border-brand-border px-5 py-3">
           <ol className="max-w-5xl mx-auto lg:px-5 flex items-center gap-2 text-xs font-body text-brand-muted">
             <li><Link href="/" className="hover:text-brand-green transition-colors">Home</Link></li>
             <li aria-hidden="true" className="text-brand-muted">›</li>
@@ -321,7 +321,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         </nav>
 
         {/* Post header */}
-        <div className="bg-white px-5 py-12 border-b border-brand-border">
+        <div className="bg-brand-canvas px-5 py-12 border-b border-brand-border">
           <div className="max-w-5xl mx-auto lg:px-5">
             <div className="max-w-2xl">
             <span className="font-body text-[10px] font-semibold text-brand-blue uppercase tracking-wider block mb-3">
@@ -402,7 +402,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex items-start gap-3 bg-white border border-brand-border rounded-lg p-4 hover:border-brand-blue transition-colors group"
+                          className="flex items-start gap-3 bg-brand-canvas border border-brand-border rounded-lg p-4 hover:border-brand-blue transition-colors group"
                         >
                           <div className="flex-1 min-w-0">
                             <p className="font-body font-semibold text-brand-blue text-sm mb-0.5 group-hover:underline">{title}</p>
@@ -427,7 +427,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
             {/* Table of contents */}
             {toc.length > 0 && (
-              <div className="bg-white border border-brand-border rounded-card p-4">
+              <div className="bg-brand-canvas border border-brand-border rounded-card p-4">
                 <h3 className="font-body text-[10px] font-semibold text-brand-muted uppercase tracking-wider mb-3">
                   In This Post
                 </h3>
@@ -456,7 +456,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               </p>
               <a
                 href={BUSINESS.phoneHref}
-                className="font-body font-semibold text-sm bg-brand-amber text-brand-dark px-4 py-2.5 rounded-lg block hover:brightness-95 transition-all"
+                className="font-body font-semibold text-sm bg-brand-amber text-brand-ink px-4 py-2.5 rounded-lg block hover:brightness-95 transition-all"
               >
                 Call {BUSINESS.phoneDisplay}
               </a>
@@ -503,7 +503,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         {/* Related posts */}
         {post.relatedPosts && post.relatedPosts.length > 0 && (
-          <div className="bg-white border-b border-brand-border px-5 py-12">
+          <div className="bg-brand-canvas border-b border-brand-border px-5 py-12">
             <div className="max-w-4xl mx-auto">
               <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-6">Related Posts</h2>
               <div className="grid sm:grid-cols-3 gap-5">
@@ -548,7 +548,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           <div className="flex flex-wrap gap-3 justify-center">
             <a
               href={BUSINESS.phoneHref}
-              className="font-body font-semibold text-base bg-brand-amber text-brand-dark px-7 py-3.5 rounded-lg hover:brightness-95 transition-all"
+              className="font-body font-semibold text-base bg-brand-amber text-brand-ink px-7 py-3.5 rounded-lg hover:brightness-95 transition-all"
             >
               Call or text Ray
             </a>

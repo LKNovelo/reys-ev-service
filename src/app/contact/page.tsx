@@ -95,7 +95,7 @@ export default async function ContactPage() {
           <div className="px-5 py-10 lg:px-7 flex flex-col gap-6 bg-brand-surface">
 
             {/* Direct contact */}
-            <div className="bg-white rounded-card border border-brand-border p-5">
+            <div className="bg-brand-canvas rounded-card border border-brand-border p-5">
               <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide mb-4">Reach Ray Directly</h3>
               {[
                 {
@@ -121,7 +121,7 @@ export default async function ContactPage() {
                   value: settings.phoneDisplay,
                   sub: "Send a photo or alert text to pre-screen",
                   href: settings.smsHref,
-                  bg: "bg-amber-50 text-amber-800",
+                  bg: "bg-brand-amber-lt text-brand-amber-ink",
                   icon: (
                     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                       <path
@@ -165,13 +165,13 @@ export default async function ContactPage() {
             {/* Response time */}
             <div className="bg-brand-green-lt border border-brand-green border-opacity-40 rounded-card p-4">
               <h3 className="font-display font-semibold text-brand-green text-base tracking-wide mb-2">Response Time</h3>
-              <p className="font-body text-sm leading-relaxed" style={{ color: "#1a3a0a" }}>
+              <p className="font-body text-sm leading-relaxed text-brand-green-ink">
                 Ray typically responds within one to two business hours. For a stranded vehicle, call directly instead of waiting on a form.
               </p>
             </div>
 
             {/* Hours */}
-            <div className="bg-white rounded-card border border-brand-border p-5">
+            <div className="bg-brand-canvas rounded-card border border-brand-border p-5">
               <h3 className="font-display font-semibold text-brand-dark text-base tracking-wide mb-3">Availability</h3>
               {[
                 { day: "Mon – Fri", time: settings.hoursWeekday },
@@ -196,7 +196,7 @@ export default async function ContactPage() {
             <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-6">Questions Before Booking</h2>
             <div className="border border-brand-border rounded-card overflow-hidden">
               {faq.map(({ q, a }, i) => (
-                <div key={q} className={`bg-white p-5 ${i < faq.length - 1 ? "border-b border-brand-border" : ""}`}>
+                <div key={q} className={`bg-brand-canvas p-5 ${i < faq.length - 1 ? "border-b border-brand-border" : ""}`}>
                   <h3 className="font-display font-semibold text-brand-dark text-base tracking-wide mb-2">{q}</h3>
                   <p className="font-body text-brand-muted text-sm leading-relaxed">{a}</p>
                 </div>

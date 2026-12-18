@@ -56,15 +56,29 @@ export const metadata: Metadata = {
   },
 };
 
+// Apply the saved palette before the browser paints the first page.
+const themeScript = `(() => {
+  if (location.pathname.startsWith("/studio")) return;
+  const root = document.documentElement;
+  let choice;
+  try { choice = localStorage.getItem("theme"); } catch {}
+  const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  root.dataset.preference = choice === "light" || choice === "dark" ? choice : "system";
+  root.dataset.theme = root.dataset.preference === "system" ? system : choice;
+})();`;
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const settings = await fetchSiteSettings();
 
   return (
-    <html lang="en" className={`${oswald.variable} ${sourceSans.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${oswald.variable} ${sourceSans.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-brand-green focus:px-4 focus:py-2.5 focus:font-body focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-amber focus:ring-offset-2"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-brand-action focus:px-4 focus:py-2.5 focus:font-body focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-amber focus:ring-offset-2 focus:ring-offset-brand-canvas"
         >
           Skip to main content
         </a>

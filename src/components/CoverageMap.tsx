@@ -415,7 +415,7 @@ export default function CoverageMap({
         <button
           type="button"
           onClick={() => setAttempt((n) => n + 1)}
-          className="font-body font-semibold text-sm border border-brand-green text-brand-green px-5 py-2.5 rounded-lg hover:bg-white transition-colors"
+          className="font-body font-semibold text-sm border border-brand-green text-brand-green px-5 py-2.5 rounded-lg hover:bg-brand-canvas transition-colors"
         >
           Try loading map again
         </button>
@@ -432,7 +432,7 @@ export default function CoverageMap({
       )}
       <div
         ref={mapRef}
-        className="w-full h-full min-h-[480px]"
+        className="w-full h-full min-h-[480px] text-brand-ink [color-scheme:light]"
         role="region"
         aria-label="Southern California mobile service coverage map with reference distance rings and cities colored by driving-distance fee band from Eastvale"
       />

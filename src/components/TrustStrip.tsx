@@ -7,7 +7,7 @@ const stats = [
 
 export default function TrustStrip() {
   return (
-    <div className="bg-brand-green">
+    <div className="bg-brand-action">
       <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4">
         {stats.map(({ value, label }, i) => (
           <div

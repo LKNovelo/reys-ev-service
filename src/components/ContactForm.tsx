@@ -145,9 +145,11 @@ export default function ContactForm({
         }
         widgetIdRef.current = null;
       }
+      const activeTheme =
+        document.documentElement.dataset.theme === "dark" ? "dark" : "light";
       widgetIdRef.current = window.turnstile.render(container, {
         sitekey: TURNSTILE_SITE_KEY,
-        theme: "light",
+        theme: activeTheme,
         callback: (token: string) => setTurnstileToken(token),
         "expired-callback": () => setTurnstileToken(""),
         "error-callback": () => setTurnstileToken(""),
@@ -294,14 +296,14 @@ export default function ContactForm({
         <div className="flex flex-wrap gap-3 justify-center">
           <a
             href={BUSINESS.phoneHref}
-            className="font-body font-semibold text-sm bg-brand-green text-white px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors"
+            className="font-body font-semibold text-sm bg-brand-action text-white px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors"
           >
             Call {BUSINESS.phoneDisplay}
           </a>
           <button
             type="button"
             onClick={() => setStatus("idle")}
-            className="font-body font-semibold text-sm border border-brand-green text-brand-green px-6 py-3 rounded-lg hover:bg-white transition-colors"
+            className="font-body font-semibold text-sm border border-brand-green text-brand-green px-6 py-3 rounded-lg hover:bg-brand-canvas transition-colors"
           >
             Send another request
           </button>
@@ -353,7 +355,7 @@ export default function ContactForm({
                 checked={selectedService === s}
                 onChange={() => setSelectedService(s)}
               />
-              <span className="block px-3.5 py-2 rounded-full border border-brand-border text-brand-muted peer-checked:bg-brand-green peer-checked:text-white peer-checked:border-brand-green peer-focus-visible:ring-2 peer-focus-visible:ring-brand-green peer-focus-visible:ring-offset-2 transition-all">
+              <span className="block px-3.5 py-2 rounded-full border border-brand-border text-brand-muted peer-checked:bg-brand-action peer-checked:text-white peer-checked:border-brand-green peer-focus-visible:ring-2 peer-focus-visible:ring-brand-green peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-brand-canvas transition-all">
                 {s}
               </span>
             </label>
@@ -370,7 +372,7 @@ export default function ContactForm({
           <input
             id="name" name="name" type="text" required
             placeholder="Your name"
-            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40"
+            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas"
           />
         </div>
         <div>
@@ -380,7 +382,7 @@ export default function ContactForm({
           <input
             id="phone" name="phone" type="tel" required
             placeholder="(555) 000-0000"
-            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40"
+            className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas"
           />
         </div>
       </div>
@@ -389,14 +391,14 @@ export default function ContactForm({
       <div className="grid sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor="model" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">Vehicle model</label>
-          <select id="model" name="model" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white">
+          <select id="model" name="model" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas">
             <option value="">Select model</option>
             {modelOptions.map((m) => <option key={m}>{m}</option>)}
           </select>
         </div>
         <div>
           <label htmlFor="year" className="font-body text-sm font-semibold text-brand-dark block mb-1.5">Year</label>
-          <select id="year" name="year" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white">
+          <select id="year" name="year" className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas">
             <option value="">Select year</option>
             {yearOptions.map((y) => <option key={y}>{y}</option>)}
             <option>2017 or earlier</option>
@@ -413,7 +415,7 @@ export default function ContactForm({
           ref={locationInputRef}
           id="location" name="location" type="text"
           placeholder="e.g. 123 Main St, Anaheim, CA or 92801"
-          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40"
+          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas"
         />
       </div>
 
@@ -425,7 +427,7 @@ export default function ContactForm({
         <textarea
           id="issue" name="issue" rows={4}
           placeholder="e.g. Car won't charge past 60%, started three weeks ago. No error codes showing but range has dropped noticeably..."
-          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 resize-none"
+          className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas resize-none"
         />
       </div>
 
@@ -454,7 +456,7 @@ export default function ContactForm({
             <textarea
               id="faultcodes" name="faultcodes" rows={3}
               placeholder="e.g. BMS_a066, CP_a146, or paste the full alert message..."
-              className="font-mono w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white resize-none"
+              className="font-mono w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas resize-none"
             />
             <p className="font-body text-xs text-brand-muted mt-2 leading-relaxed">
               Do not send your Tesla password. If remote diagnostics are appropriate, Ray will request owner-authorized access through Tesla using the VIN and Tesla-registered email address.
@@ -469,7 +471,7 @@ export default function ContactForm({
             <input
               id="email" name="email" type="email"
               placeholder="you@example.com"
-              className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white"
+              className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas"
             />
           </div>
 
@@ -494,7 +496,7 @@ export default function ContactForm({
             <select
               id="referral"
               name="referral"
-              className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white"
+              className="font-body w-full border border-brand-border rounded-lg px-3.5 py-2.5 text-sm text-brand-dark focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas"
             >
               <option value="">Prefer not to say</option>
               {referralOptions.map((r) => (
@@ -509,8 +511,8 @@ export default function ContactForm({
       </details>
 
       {/* Warranty note — informational callout */}
-      <div className="bg-amber-50 border border-amber-200 rounded-card p-4 flex items-start gap-3">
-        <span className="text-amber-700 text-base shrink-0 mt-0.5" aria-hidden="true">ℹ</span>
+      <div className="bg-brand-amber-lt border border-brand-amber/40 rounded-card p-4 flex items-start gap-3">
+        <span className="text-brand-amber-ink text-base shrink-0 mt-0.5" aria-hidden="true">ℹ</span>
         <p className="font-body text-sm text-brand-dark leading-relaxed">
           <strong className="font-semibold">Warranty note:</strong> Your vehicle may still have factory warranty coverage. Ray will recommend checking manufacturer coverage before independent paid work when an issue may qualify.
         </p>
@@ -527,10 +529,10 @@ export default function ContactForm({
       {status === "error" && (
         <div
           role="alert"
-          className="bg-red-50 border border-red-300 rounded-lg px-4 py-3 flex items-start gap-2"
+          className="bg-brand-error-lt border border-brand-error/40 rounded-lg px-4 py-3 flex items-start gap-2"
         >
-          <span className="text-red-500 shrink-0 mt-0.5">!</span>
-          <p className="font-body text-sm text-red-700 leading-relaxed">
+          <span className="text-brand-error shrink-0 mt-0.5">!</span>
+          <p className="font-body text-sm text-brand-error leading-relaxed">
             {errorMsg}{" "}
             <a href={BUSINESS.phoneHref} className="font-semibold underline">
               Call or text {BUSINESS.phoneDisplay}
@@ -545,7 +547,7 @@ export default function ContactForm({
         <button
           type="submit"
           disabled={status === "sending"}
-          className="font-body font-semibold text-sm bg-brand-green text-white px-7 py-3 rounded-lg hover:bg-brand-green-dk transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+          className="font-body font-semibold text-sm bg-brand-action text-white px-7 py-3 rounded-lg hover:bg-brand-green-dk transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {status === "sending" ? "Sending…" : "Send request"}
         </button>

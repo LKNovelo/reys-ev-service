@@ -98,7 +98,7 @@ export default async function CoveragePage() {
 
         <section className="py-16 px-5 bg-brand-surface border-b border-brand-border">
           <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-5">
-            <div className="bg-white rounded-card border border-brand-border p-6">
+            <div className="bg-brand-canvas rounded-card border border-brand-border p-6">
               <span className="section-label">Standard Hours</span>
               <p className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-2">
                 {settings.hoursWeekdayCompact}
@@ -108,7 +108,7 @@ export default async function CoveragePage() {
               </p>
             </div>
 
-            <div className="bg-brand-dark rounded-card border border-brand-dark p-6">
+            <div className="bg-brand-ink rounded-card border border-brand-ink p-6">
               <span className="font-body text-brand-amber text-xs font-semibold uppercase tracking-widest block mb-2">
                 Extended Service Hours
               </span>
@@ -122,13 +122,13 @@ export default async function CoveragePage() {
           </div>
         </section>
 
-        <section className="py-16 px-5 bg-white border-b border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-b border-brand-border">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">Common Questions</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-8">Coverage FAQ</h2>
             <div className="border border-brand-border rounded-card overflow-hidden">
               {faq.map(({ q, a }, index) => (
-                <div key={q} className={`bg-white p-5 ${index < faq.length - 1 ? "border-b border-brand-border" : ""}`}>
+                <div key={q} className={`bg-brand-canvas p-5 ${index < faq.length - 1 ? "border-b border-brand-border" : ""}`}>
                   <h3 className="font-display font-semibold text-brand-dark text-base tracking-wide mb-2">{q}</h3>
                   <p className="font-body text-brand-muted text-sm leading-relaxed">{a}</p>
                 </div>
@@ -138,10 +138,10 @@ export default async function CoveragePage() {
         </section>
 
         {/* Come-to-us option — the fee-avoidance path. */}
-        <section id="come-to-us" className="py-14 px-5 bg-white scroll-mt-20">
+        <section id="come-to-us" className="py-14 px-5 bg-brand-canvas scroll-mt-20">
           <div className="max-w-4xl mx-auto">
             <div className="border-2 border-brand-green rounded-card p-6 sm:p-8 bg-brand-green-lt">
-              <span className="section-label text-[#374151]">Another option</span>
+              <span className="section-label text-brand-green-ink">Another option</span>
               <h2 className="font-display font-semibold text-brand-dark text-2xl sm:text-3xl tracking-wide mb-3">
                 Farther out? You can come to us instead.
               </h2>
@@ -151,20 +151,20 @@ export default async function CoveragePage() {
                 appointment and the fee doesn&apos;t apply — whether you&apos;re
                 20 miles out or 90.
               </p>
-              <p className="font-body text-[#374151] text-sm leading-relaxed mb-5 max-w-2xl">
+              <p className="font-body text-brand-green-ink text-sm leading-relaxed mb-5 max-w-2xl">
                 By appointment only. There&apos;s no waiting room and no walk-in
                 counter — call or text to arrange a time that works.
               </p>
               <div className="flex flex-wrap gap-3">
                 <a
                   href={settings.phoneHref}
-                  className="bg-brand-green text-white font-body font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors"
+                  className="bg-brand-action text-white font-body font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors"
                 >
                   Call to arrange a visit
                 </a>
                 <Link
                   href="/contact"
-                  className="font-body font-semibold text-sm px-6 py-3 rounded-lg border border-brand-green text-brand-green hover:bg-white transition-colors"
+                  className="font-body font-semibold text-sm px-6 py-3 rounded-lg border border-brand-green text-brand-green hover:bg-brand-canvas transition-colors"
                 >
                   Send a request
                 </Link>
@@ -174,7 +174,7 @@ export default async function CoveragePage() {
         </section>
 
         {/* Regional hub & city pages — internal links so none are orphaned. */}
-        <section className="py-14 px-5 bg-white">
+        <section className="py-14 px-5 bg-brand-canvas">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">By region</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-3">

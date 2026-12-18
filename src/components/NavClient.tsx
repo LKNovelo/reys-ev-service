@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Logo from "./Logo";
+import ThemePicker from "./ThemePicker";
 import { BUSINESS } from "@/lib/siteConfig";
 
 // "Ray's Gear" is intentionally omitted until the gear posts are written and
@@ -43,7 +44,7 @@ export default function NavClient({
   }, [open]);
 
   return (
-    <header className="bg-white border-b border-brand-border sticky top-0 z-50">
+    <header className="bg-brand-canvas border-b border-brand-border sticky top-0 z-50">
       <div className="max-w-6xl mx-auto px-5 flex items-center justify-between h-14">
 
         {/* Brand */}
@@ -53,14 +54,14 @@ export default function NavClient({
             <span className="text-brand-dark font-semibold text-sm tracking-tight block font-body">
               Ray&rsquo;s EV Service
             </span>
-            <span className="text-brand-muted text-[10px] tracking-wide block font-body">
+            <span className="text-brand-muted text-[10px] tracking-wide hidden sm:block font-body">
               Mobile Tesla Service &middot; Southern California
             </span>
           </div>
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6">
+        <nav className="hidden md:flex items-center gap-3 lg:gap-6">
           {links.map(({ href, label }) => {
             const active = isActive(href);
             return (
@@ -80,20 +81,22 @@ export default function NavClient({
           })}
         </nav>
 
-        {/* Phone CTA */}
-        <a
-          href={phoneHref}
-          className="hidden md:inline-flex bg-brand-green text-white text-sm font-semibold font-body px-4 py-2 rounded-lg hover:bg-brand-green-dk transition-colors"
-        >
-          {phoneDisplay}
-        </a>
+        <div className="flex items-center gap-2 lg:gap-4">
+          <ThemePicker />
 
-        {/* Mobile call CTA + hamburger */}
-        <div className="flex md:hidden items-center gap-2.5">
+          {/* Desktop phone CTA */}
+          <a
+            href={phoneHref}
+            className="hidden md:inline-flex bg-brand-action text-white text-sm font-semibold font-body px-4 py-2 rounded-lg hover:bg-brand-green-dk transition-colors"
+          >
+            {phoneDisplay}
+          </a>
+
+          {/* Mobile call CTA + hamburger */}
           <a
             href={phoneHref}
             aria-label={`Call ${BUSINESS.name} at ${phoneDisplay}`}
-            className="inline-flex items-center gap-1.5 bg-brand-green text-white text-xs font-semibold font-body px-3 py-1.5 rounded-lg hover:bg-brand-green-dk transition-colors"
+            className="inline-flex md:hidden items-center gap-1.5 bg-brand-action text-white text-xs font-semibold font-body px-3 py-1.5 rounded-lg hover:bg-brand-green-dk transition-colors"
           >
             <svg width="13" height="13" viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
@@ -108,7 +111,7 @@ export default function NavClient({
           </a>
           <button
             type="button"
-            className="text-brand-dark p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
+            className="md:hidden text-brand-dark p-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green"
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
             aria-expanded={open}
@@ -131,7 +134,7 @@ export default function NavClient({
 
       {/* Mobile drawer */}
       {open && (
-        <nav id="mobile-nav" aria-label="Mobile navigation" className="md:hidden bg-white border-t border-brand-border px-5 pb-4">
+        <nav id="mobile-nav" aria-label="Mobile navigation" className="md:hidden bg-brand-canvas border-t border-brand-border px-5 pb-4">
           {links.map(({ href, label }) => {
             const active = isActive(href);
             return (
@@ -152,7 +155,7 @@ export default function NavClient({
           })}
           <a
             href={phoneHref}
-            className="mt-4 flex items-center justify-center bg-brand-green text-white text-sm font-semibold font-body px-4 py-3 rounded-lg"
+            className="mt-4 flex items-center justify-center bg-brand-action text-white text-sm font-semibold font-body px-4 py-3 rounded-lg"
           >
             Call {phoneDisplay}
           </a>

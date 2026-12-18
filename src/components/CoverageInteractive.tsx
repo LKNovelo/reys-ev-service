@@ -48,7 +48,7 @@ export default function CoverageInteractive({
         </div>
       </section>
 
-      <section className="grid lg:grid-cols-[minmax(0,1fr)_340px] border-b border-brand-border bg-white">
+      <section className="grid lg:grid-cols-[minmax(0,1fr)_340px] border-b border-brand-border bg-brand-canvas">
         <div className="lg:border-r border-brand-border">
           <CoverageMap
             serviceRings={serviceRings}

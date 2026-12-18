@@ -52,7 +52,7 @@ export default async function Hero() {
         <div className="flex flex-wrap gap-3">
           <a
             href={settings.phoneHref}
-            className="bg-brand-amber text-brand-dark font-body font-semibold text-sm sm:text-base px-6 py-3.5 rounded-lg hover:brightness-95 transition-all"
+            className="bg-brand-amber text-brand-ink font-body font-semibold text-sm sm:text-base px-6 py-3.5 rounded-lg hover:brightness-95 transition-all"
           >
             Call {settings.phoneDisplay}
           </a>
@@ -69,8 +69,8 @@ export default async function Hero() {
         </p>
       </div>
 
-      {/* RIGHT — white credential cards */}
-      <div className="bg-white px-8 py-12 md:px-10 md:py-16 flex flex-col justify-center gap-4 border-l border-brand-border">
+      {/* RIGHT — credential cards */}
+      <div className="bg-brand-canvas px-8 py-12 md:px-10 md:py-16 flex flex-col justify-center gap-4 border-l border-brand-border">
         <p className="section-label">Why Ray</p>
         {credentials.map(({ label, desc, color }) => (
           <div

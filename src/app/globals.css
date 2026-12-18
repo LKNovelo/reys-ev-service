@@ -3,16 +3,44 @@
 @tailwind utilities;
 
 :root {
-  --green:    #1A5C00;
-  --green-dk: #0f3a00;
+  color-scheme: light;
+  --canvas: #fff;
+  --surface: #f8f8f6;
+  --border: #e5e7eb;
+  --dark: #1a1a1a;
+  --muted: #6b7280;
+  /* RGB channels allow Tailwind's border opacity utilities. */
+  --green: 26 92 0;
   --green-lt: #e8f2e3;
-  --blue:     #2B5FA6;
-  --blue-lt:  #e6edf8;
-  --amber:    #F5A623;
-  --dark:     #1A1A1A;
-  --muted:    #6B7280;
-  --surface:  #F8F8F6;
-  --border:   #E5E7EB;
+  --green-ink: #1a3a0a;
+  --blue: 43 95 166;
+  --blue-lt: #e6edf8;
+  --action: #1a5c00;
+  --green-dk: #0f3a00;
+  --amber-ink: #7a4d00;
+  --amber-lt: #fffbeb;
+  --error: #b91c1c;
+  --error-lt: #fef2f2;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #111613;
+  --surface: #1b221e;
+  --border: #37443c;
+  --dark: #f1f5f2;
+  --muted: #b1bfb6;
+  --green: 147 218 121;
+  --green-lt: #203722;
+  --green-ink: #d6f2cb;
+  --blue: 152 196 255;
+  --blue-lt: #1d3046;
+  --action: #29641c;
+  --green-dk: #103519;
+  --amber-ink: #ffd184;
+  --amber-lt: #382c18;
+  --error: #ffb4b4;
+  --error-lt: #401f22;
 }
 
 html { scroll-behavior: smooth; }
@@ -20,7 +48,7 @@ html { scroll-behavior: smooth; }
 body {
   font-family: var(--font-body), "Source Sans 3", system-ui, sans-serif;
   color: var(--dark);
-  background: #fff;
+  background: var(--canvas);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -30,7 +58,7 @@ h1, h2, h3, h4 {
 
 /* ── Section utility ── */
 @layer components {
-  .section-label {
+  :where(.section-label) {
     font-family: var(--font-body), system-ui, sans-serif;
     font-size: 0.65rem;
     font-weight: 600;

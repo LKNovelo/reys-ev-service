@@ -129,7 +129,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
 
             {/* The computed facts — this is what makes the page specific. */}
             <div className="grid sm:grid-cols-3 gap-3 mb-6">
-              <div className="bg-white border border-brand-border rounded-card p-4">
+              <div className="bg-brand-canvas border border-brand-border rounded-card p-4">
                 <p className="font-display font-semibold text-brand-green text-2xl">
                   ~{roundedMiles} mi
                 </p>
@@ -139,7 +139,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
                     : "From the Eastvale service-area center"}
                 </p>
               </div>
-              <div className="bg-white border border-brand-border rounded-card p-4">
+              <div className="bg-brand-canvas border border-brand-border rounded-card p-4">
                 <p className="font-display font-semibold text-brand-green text-2xl">
                   {ring?.fee === 0 ? "$0" : `$${ring?.fee ?? "—"}`}
                 </p>
@@ -147,7 +147,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
                   {feeLabel} · confirmed before dispatch
                 </p>
               </div>
-              <div className="bg-white border border-brand-border rounded-card p-4">
+              <div className="bg-brand-canvas border border-brand-border rounded-card p-4">
                 <p className="font-display font-semibold text-brand-green text-2xl">
                   {city.scheduledDaysNote ? "Scheduled days" : "On-site"}
                 </p>
@@ -162,7 +162,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
             <div className="flex flex-wrap gap-3">
               <a
                 href={BUSINESS.phoneHref}
-                className="bg-brand-amber text-brand-dark font-body font-semibold text-sm px-6 py-3.5 rounded-lg hover:brightness-95 transition-all"
+                className="bg-brand-amber text-brand-ink font-body font-semibold text-sm px-6 py-3.5 rounded-lg hover:brightness-95 transition-all"
               >
                 Call {BUSINESS.phoneDisplay}
               </a>
@@ -177,7 +177,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
         </div>
 
         {/* Getting there + local context */}
-        <section className="py-16 px-5 bg-white">
+        <section className="py-16 px-5 bg-brand-canvas">
           <div className="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
             <div>
               <span className="section-label">Getting to you</span>
@@ -230,7 +230,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
               {city.commonJobs.map(({ title, detail }) => (
                 <div
                   key={title}
-                  className="bg-white border border-brand-border rounded-card p-5"
+                  className="bg-brand-canvas border border-brand-border rounded-card p-5"
                 >
                   <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide mb-2">
                     {title}
@@ -244,7 +244,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
             <div className="mt-8">
               <Link
                 href="/services"
-                className="font-body inline-flex items-center gap-2 text-brand-green font-semibold text-sm border border-brand-green px-6 py-3 rounded-lg hover:bg-white transition-colors"
+                className="font-body inline-flex items-center gap-2 text-brand-green font-semibold text-sm border border-brand-green px-6 py-3 rounded-lg hover:bg-brand-canvas transition-colors"
               >
                 All services &amp; pricing
               </Link>
@@ -254,9 +254,9 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
 
         {/* Fee-avoidance option — only shown where a fee actually applies. */}
         {ring && ring.fee > 0 && (
-          <section className="py-14 px-5 bg-white">
+          <section className="py-14 px-5 bg-brand-canvas">
             <div className="max-w-3xl mx-auto border-2 border-brand-green rounded-card p-6 sm:p-8 bg-brand-green-lt">
-              <span className="section-label text-[#374151]">Want to skip the ${ring.fee}?</span>
+              <span className="section-label text-brand-green-ink">Want to skip the ${ring.fee}?</span>
               <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-3">
                 You can come to us instead
               </h2>
@@ -266,13 +266,13 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
                 appointment and the service-area fee doesn&apos;t apply. Same
                 diagnostics, same written report.
               </p>
-              <p className="font-body text-[#374151] text-sm leading-relaxed mb-5">
+              <p className="font-body text-brand-green-ink text-sm leading-relaxed mb-5">
                 By appointment only — there&apos;s no waiting room or walk-in
                 counter. Call or text to arrange a time.
               </p>
               <a
                 href={BUSINESS.phoneHref}
-                className="bg-brand-green text-white font-body font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors inline-block"
+                className="bg-brand-action text-white font-body font-semibold text-sm px-6 py-3 rounded-lg hover:bg-brand-green-dk transition-colors inline-block"
               >
                 Call {BUSINESS.phoneDisplay}
               </a>
@@ -282,7 +282,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
 
         {/* Ray's note — shown only when a real field note is populated */}
         {city.rayNote?.trim() && (
-          <section className="py-16 px-5 bg-white">
+          <section className="py-16 px-5 bg-brand-canvas">
             <div className="max-w-3xl mx-auto">
               <span className="section-label">From the field</span>
               <blockquote className="border-l-4 border-brand-amber pl-5 py-1">
@@ -320,7 +320,7 @@ export default async function ServiceAreaCityPage({ params }: PageProps) {
         </section>
 
         {/* Nearby + coverage link */}
-        <section className="py-14 px-5 bg-white">
+        <section className="py-14 px-5 bg-brand-canvas">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">Nearby</span>
             <h2 className="font-display font-semibold text-brand-dark text-2xl tracking-wide mb-5">

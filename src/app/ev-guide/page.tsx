@@ -66,23 +66,23 @@ export default function EvGuidePage() {
       <main id="main-content">
         <section className="bg-brand-green-lt border-b border-brand-border px-5 py-14">
           <div className="max-w-4xl mx-auto">
-            <span className="section-label text-[#374151]">New to Tesla Ownership</span>
+            <span className="section-label text-brand-green-ink">New to Tesla Ownership</span>
             <h1 className="font-display font-semibold text-brand-dark text-4xl sm:text-5xl tracking-wide mb-4">
               The First Things a New Tesla Owner Should Know
             </h1>
-            <p className="font-body text-[#374151] text-lg leading-relaxed max-w-3xl">
+            <p className="font-body text-brand-green-ink text-lg leading-relaxed max-w-3xl">
               An EV removes oil changes, spark plugs, exhaust work, and many engine-related repairs from the schedule.
               It adds a few habits of its own: charging where the car normally parks, reading release notes, watching
               tire wear, and understanding the low-voltage system.
             </p>
-            <p className="font-body text-[#374151] text-sm leading-relaxed max-w-3xl mt-4">
+            <p className="font-body text-brand-green-ink text-sm leading-relaxed max-w-3xl mt-4">
               Features and intervals vary by model, build date, configuration, and software. The owner&apos;s manual in
               the vehicle is the best source for that specific car.
             </p>
           </div>
         </section>
 
-        <section className="py-16 px-5 bg-white border-b border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-b border-brand-border">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">Charging</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-6">
@@ -130,7 +130,7 @@ export default function EvGuidePage() {
             </p>
             <ul className="grid md:grid-cols-2 gap-3">
               {maintenanceItems.map((item) => (
-                <li key={item} className="bg-white rounded-card border border-brand-border p-4 flex gap-3 font-body text-brand-muted text-sm leading-relaxed">
+                <li key={item} className="bg-brand-canvas rounded-card border border-brand-border p-4 flex gap-3 font-body text-brand-muted text-sm leading-relaxed">
                   <span className="text-brand-green font-semibold">✓</span>
                   {item}
                 </li>
@@ -139,7 +139,7 @@ export default function EvGuidePage() {
           </div>
         </section>
 
-        <section className="py-16 px-5 bg-white border-b border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-b border-brand-border">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">Owner Basics</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-8">
@@ -176,7 +176,7 @@ export default function EvGuidePage() {
           </div>
         </section>
 
-        <section className="py-16 px-5 bg-white border-b border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-b border-brand-border">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">Warning Messages</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-4">
@@ -201,7 +201,7 @@ export default function EvGuidePage() {
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-8">New Owner FAQ</h2>
             <div className="border border-brand-border rounded-card overflow-hidden">
               {questions.map(({ q, a }, index) => (
-                <div key={q} className={`bg-white p-5 ${index < questions.length - 1 ? "border-b border-brand-border" : ""}`}>
+                <div key={q} className={`bg-brand-canvas p-5 ${index < questions.length - 1 ? "border-b border-brand-border" : ""}`}>
                   <h3 className="font-display font-semibold text-brand-dark text-base tracking-wide mb-2">{q}</h3>
                   <p className="font-body text-brand-muted text-sm leading-relaxed">{a}</p>
                 </div>

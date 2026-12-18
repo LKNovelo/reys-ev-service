@@ -24,7 +24,7 @@ export default async function Coverage() {
           </Link>
         </div>
 
-        <div className="bg-white rounded-card border border-brand-border p-5 mb-6">
+        <div className="bg-brand-canvas rounded-card border border-brand-border p-5 mb-6">
           <p className="font-body font-semibold text-brand-dark text-sm mb-1">
             Check your address or ZIP code
           </p>
@@ -40,7 +40,7 @@ export default async function Coverage() {
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
           {settings.serviceRings.map((ring) => (
-            <div key={ring.maxMiles} className="bg-white rounded-card border border-brand-border p-4">
+            <div key={ring.maxMiles} className="bg-brand-canvas rounded-card border border-brand-border p-4">
               <span className="w-3 h-3 rounded-full block mb-3" style={{ backgroundColor: ring.color }} />
               <p className="font-body text-brand-muted text-xs mb-1">{ring.range}</p>
               <p className="font-display font-semibold text-brand-dark text-2xl tracking-wide">
@@ -50,7 +50,7 @@ export default async function Coverage() {
           ))}
         </div>
 
-        <div className="bg-white rounded-card border border-brand-border p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <div className="bg-brand-canvas rounded-card border border-brand-border p-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
           <p className="font-body font-semibold text-brand-dark text-sm">
             Normal hours: {settings.hoursWeekdayCompact}
           </p>

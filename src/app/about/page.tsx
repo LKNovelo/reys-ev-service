@@ -49,7 +49,7 @@ const timeline = [
     title: "Ray's EV Service",
     body: "Ray launched a mobile operation that brings Tesla diagnostic equipment and commonly requested parts directly to owners across Southern California.",
     chip: "Active · Eastvale, CA",
-    chipStyle: "bg-brand-green text-white border-brand-green",
+    chipStyle: "bg-brand-action text-white border-brand-green",
     filled: false,
     current: true,
   },
@@ -61,7 +61,7 @@ const credentials = [
     desc: "Ray's EV Service has licensed access to Tesla Toolbox 3 and Service Mode Plus for available alerts, live data, and guided diagnostic routines.",
     tag: "Tesla Diagnostic Access",
     style: "border-brand-green bg-brand-green-lt",
-    tagStyle: "bg-brand-green text-white",
+    tagStyle: "bg-brand-action text-white",
   },
   {
     title: "Aerospace Electrical Experience",
@@ -96,7 +96,7 @@ const credentials = [
     desc: "When a possible defect may fall within Tesla's warranty, Ray recommends checking coverage before paying for independent repair. Tesla decides warranty claims.",
     tag: "Check Coverage First",
     style: "border-brand-border",
-    tagStyle: "bg-amber-50 text-amber-800",
+    tagStyle: "bg-brand-amber-lt text-brand-amber-ink",
   },
 ];
 
@@ -122,7 +122,7 @@ export default function AboutPage() {
                 U.S. Marine Veteran
               </span>
             </div>
-            <div className="rounded-card overflow-hidden border border-brand-border bg-white">
+            <div className="rounded-card overflow-hidden border border-brand-border bg-brand-canvas">
               <Image
                 src="/images/ray-onboard-charger-diagnostics.webp"
                 alt="Ray Novelo inspecting an onboard charger circuit board inside a vehicle during diagnostics"
@@ -155,7 +155,7 @@ export default function AboutPage() {
         </div>
 
         {/* Timeline */}
-        <section className="py-16 px-5 bg-white border-b border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-b border-brand-border">
           <div className="max-w-4xl mx-auto">
             <span className="section-label">Background</span>
             <h2 className="font-display font-semibold text-brand-dark text-3xl tracking-wide mb-12">
@@ -168,12 +168,12 @@ export default function AboutPage() {
                   <div key={era} className="relative">
                     <div className={`absolute -left-[41px] top-1 w-7 h-7 rounded-full flex items-center justify-center border-2 ${
                       current
-                        ? "bg-brand-green border-brand-green"
-                        : "bg-white border-brand-green"
+                        ? "bg-brand-action border-brand-green"
+                        : "bg-brand-canvas border-brand-green"
                     }`}>
                       {current
                         ? <span className="w-2 h-2 rounded-full bg-white" />
-                        : <span className="w-2 h-2 rounded-full bg-brand-green" />
+                        : <span className="w-2 h-2 rounded-full bg-brand-action" />
                       }
                     </div>
                     <span className="font-body text-xs font-semibold text-brand-green block mb-1">{era}</span>
@@ -214,7 +214,7 @@ export default function AboutPage() {
             </h2>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {credentials.map(({ title, desc, tag, style, tagStyle }) => (
-                <div key={title} className={`bg-white rounded-card border p-5 ${style}`}>
+                <div key={title} className={`bg-brand-canvas rounded-card border p-5 ${style}`}>
                   <h3 className="font-display font-semibold text-brand-dark text-lg tracking-wide mb-2">{title}</h3>
                   <p className="font-body text-brand-muted text-sm leading-relaxed mb-3">{desc}</p>
                   <span className={`font-body text-xs font-semibold px-2.5 py-1 rounded-full inline-block ${tagStyle}`}>{tag}</span>
@@ -225,7 +225,7 @@ export default function AboutPage() {
         </section>
 
         {/* Philosophy */}
-        <section className="py-16 px-5 bg-white border-b border-brand-border">
+        <section className="py-16 px-5 bg-brand-canvas border-b border-brand-border">
           <div className="max-w-5xl mx-auto grid md:grid-cols-[1fr_1fr] gap-12 items-start">
             <div>
               <span className="section-label">How Ray Works</span>
@@ -266,8 +266,8 @@ export default function AboutPage() {
           <div className="max-w-4xl mx-auto flex gap-8 items-start">
             <div className="w-20 h-20 rounded-full bg-brand-blue-lt border-2 border-brand-blue flex items-center justify-center shrink-0">
               <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-                <path d="M18 4L4 10v10c0 8 5.5 14.5 14 17 8.5-2.5 14-9 14-17V10L18 4Z" stroke="#2B5FA6" strokeWidth="1.5"/>
-                <path d="M12 18l4 4 8-8" stroke="#2B5FA6" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M18 4L4 10v10c0 8 5.5 14.5 14 17 8.5-2.5 14-9 14-17V10L18 4Z" stroke="rgb(var(--blue))" strokeWidth="1.5"/>
+                <path d="M12 18l4 4 8-8" stroke="rgb(var(--blue))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </div>
             <div>

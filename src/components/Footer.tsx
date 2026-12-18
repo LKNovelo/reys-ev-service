@@ -58,7 +58,7 @@ function renderFooter(
   settings: ResolvedSiteSettings
 ) {
   return (
-    <footer className="bg-brand-dark text-white">
+    <footer className="bg-brand-ink text-white">
       <div className="max-w-6xl mx-auto px-5 pt-14 pb-8">
 
         {/* Top grid */}
@@ -144,7 +144,7 @@ function renderFooter(
             </p>
             <a
               href={settings.phoneHref}
-              className="font-body inline-flex w-full justify-center items-center bg-brand-amber text-brand-dark font-semibold text-sm px-5 py-2.5 rounded-lg hover:brightness-95 transition-all"
+              className="font-body inline-flex w-full justify-center items-center bg-brand-amber text-brand-ink font-semibold text-sm px-5 py-2.5 rounded-lg hover:brightness-95 transition-all"
             >
               Call {settings.phoneDisplay}
             </a>

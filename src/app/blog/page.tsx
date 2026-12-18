@@ -54,7 +54,7 @@ export default async function BlogPage() {
               </p>
               <a
                 href={BUSINESS.phoneHref}
-                className="font-body inline-flex items-center justify-center bg-brand-green text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors"
+                className="font-body inline-flex items-center justify-center bg-brand-action text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors"
               >
                 Call {BUSINESS.phoneDisplay}
               </a>
@@ -67,7 +67,7 @@ export default async function BlogPage() {
         <CTABar />
 
         {/* Author strip */}
-        <div className="bg-white border-t border-brand-border px-5 py-8">
+        <div className="bg-brand-canvas border-t border-brand-border px-5 py-8">
           <div className="max-w-4xl mx-auto flex items-center gap-5">
             <div className="w-14 h-14 rounded-full bg-brand-green-lt border-2 border-brand-green flex items-center justify-center font-display font-semibold text-brand-green text-lg shrink-0">
               RN

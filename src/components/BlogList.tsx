@@ -69,7 +69,7 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
             )}
 
             {/* Featured Content */}
-            <div className="p-8 flex flex-col justify-between bg-white">
+            <div className="p-8 flex flex-col justify-between bg-brand-canvas">
               {featuredPost.keywords?.[0] && (
                 <div className="inline-block w-fit mb-4">
                   <span className="inline-block bg-brand-green-lt text-brand-green text-xs font-bold px-3 py-1 rounded-full font-display">
@@ -96,7 +96,7 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
 
               <Link
                 href={`/blog/${featuredPost.slug}`}
-                className="inline-block text-brand-green font-display font-bold hover:text-brand-green-dk transition-colors"
+                className="inline-block text-brand-green font-display font-bold hover:underline transition-colors"
               >
                 Read Article →
               </Link>
@@ -106,13 +106,13 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
       )}
 
       {/* Filter Bar */}
-      <div className="sticky top-14 z-40 bg-white border-b border-brand-border py-4 mb-8">
+      <div className="sticky top-14 z-40 bg-brand-canvas border-b border-brand-border py-4 mb-8">
         <div className="flex flex-wrap gap-3">
           <button
             onClick={() => { setActiveFilter(null); setDisplayCount(6); }}
             className={`px-4 py-2 rounded-full font-body text-sm font-semibold transition-colors border ${
               activeFilter === null
-                ? "bg-brand-green text-white border-brand-green"
+                ? "bg-brand-action text-white border-brand-green"
                 : "bg-brand-surface text-brand-dark border-brand-border hover:bg-brand-green-lt"
             }`}
           >
@@ -123,7 +123,7 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
             onClick={() => { setActiveFilter("recent"); setDisplayCount(6); }}
             className={`px-4 py-2 rounded-full font-body text-sm font-semibold transition-colors border ${
               activeFilter === "recent"
-                ? "bg-brand-green text-white border-brand-green"
+                ? "bg-brand-action text-white border-brand-green"
                 : "bg-brand-surface text-brand-dark border-brand-border hover:bg-brand-green-lt"
             }`}
           >
@@ -136,7 +136,7 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
               onClick={() => { setActiveFilter(keyword); setDisplayCount(6); }}
               className={`px-4 py-2 rounded-full font-body text-sm font-semibold transition-colors border ${
                 activeFilter === keyword
-                  ? "bg-brand-green text-white border-brand-green"
+                  ? "bg-brand-action text-white border-brand-green"
                   : "bg-brand-surface text-brand-dark border-brand-border hover:bg-brand-green-lt"
               }`}
             >
@@ -222,13 +222,13 @@ export default function BlogList({ posts, keywords }: BlogListProps) {
           <div className="flex gap-3">
             <button
               onClick={() => setDisplayCount(20)}
-              className="px-6 py-3 bg-brand-green text-white font-display font-bold rounded-card hover:bg-brand-green-dk transition-colors"
+              className="px-6 py-3 bg-brand-action text-white font-display font-bold rounded-card hover:bg-brand-green-dk transition-colors"
             >
               Show More
             </button>
             <button
               onClick={() => setDisplayCount(filteredPosts.length)}
-              className="px-6 py-3 bg-brand-blue-lt text-brand-dark font-display font-bold rounded-card hover:bg-brand-blue transition-colors"
+              className="px-6 py-3 bg-brand-blue-lt text-brand-dark font-display font-bold rounded-card hover:bg-brand-action hover:text-white transition-colors"
             >
               Show All
             </button>

@@ -368,7 +368,7 @@ export default function ZipChecker({
             }
           }}
           onKeyDown={handleKeyDown}
-          className={`font-body border border-brand-border rounded-lg px-4 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-white ${
+          className={`font-body border border-brand-border rounded-lg px-4 py-2.5 text-sm text-brand-dark placeholder-brand-muted focus:border-brand-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 bg-brand-canvas ${
             compact ? "w-full sm:w-64" : "w-full sm:w-72"
           }`}
         />
@@ -376,7 +376,7 @@ export default function ZipChecker({
           type="button"
           onClick={() => void handleCheck()}
           disabled={checking}
-          className="font-body font-semibold text-sm bg-brand-green text-white px-5 py-2.5 rounded-lg hover:bg-brand-green-dk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 focus-visible:ring-offset-2 transition-colors disabled:opacity-60"
+          className="font-body font-semibold text-sm bg-brand-action text-white px-5 py-2.5 rounded-lg hover:bg-brand-green-dk focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green/40 focus-visible:ring-offset-2 focus-visible:ring-offset-brand-canvas transition-colors disabled:opacity-60"
         >
           {checking ? "Checking…" : "Check coverage"}
         </button>
@@ -394,8 +394,8 @@ export default function ZipChecker({
         <div
           className="mt-3 rounded-lg border p-3.5"
           style={{
-            backgroundColor: result.ring?.fillColor ?? "#f5f5f2",
-            borderColor: result.ring?.color ?? "#d9d9d2",
+            backgroundColor: result.ring ? `color-mix(in srgb, ${result.ring.color} 12%, var(--canvas))` : "var(--surface)",
+            borderColor: result.ring?.color ?? "var(--border)",
           }}
           aria-live="polite"
         >
@@ -421,7 +421,7 @@ export default function ZipChecker({
           </div>
           <p className="font-body text-sm text-brand-dark leading-relaxed">{result.message}</p>
           {result.ring && (
-            <p className="font-body text-[11px] text-[#374151] mt-1">
+            <p className="font-body text-[11px] text-brand-muted mt-1">
               {result.distanceSource === "driving"
                 ? result.isZipOnly
                   ? `Estimate based on driving distance to the ZIP-code center — enter your street address for a more exact distance from ${SERVICE_AREA_CENTER.address}.`
@@ -432,9 +432,9 @@ export default function ZipChecker({
             </p>
           )}
           {result.ring && result.ring.fee > 0 && (
-            <p className="font-body text-xs text-brand-dark mt-2 pt-2 border-t border-black/10">
+            <p className="font-body text-xs text-brand-dark mt-2 pt-2 border-t border-brand-border">
               Want to skip the ${result.ring.fee} travel fee?{" "}
-              <Link href={comeToUsHref} className="font-semibold text-brand-green underline hover:text-brand-green-dk">
+              <Link href={comeToUsHref} className="font-semibold text-brand-green underline hover:opacity-80">
                 You can meet Ray in Eastvale by appointment
               </Link>
               .

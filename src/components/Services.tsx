@@ -30,8 +30,8 @@ const groupSubtitles: Record<string, string> = {
 
 const defaultIcon = (
   <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-    <circle cx="11" cy="11" r="9" stroke="#1A5C00" strokeWidth="1.4" />
-    <path d="M7 11l3 3 5-5" stroke="#1A5C00" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="11" cy="11" r="9" stroke="rgb(var(--green))" strokeWidth="1.4" />
+    <path d="M7 11l3 3 5-5" stroke="rgb(var(--green))" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 
@@ -39,49 +39,49 @@ const defaultIcon = (
 const iconsByKey: Record<string, React.ReactNode> = {
   "ev-diagnostics": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="9" stroke="#1A5C00" strokeWidth="1.4" />
-      <path d="M7 11l3 3 5-5" stroke="#1A5C00" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="11" cy="11" r="9" stroke="rgb(var(--green))" strokeWidth="1.4" />
+      <path d="M7 11l3 3 5-5" stroke="rgb(var(--green))" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   "remote-diagnostics": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <path d="M11 7v8M7 11h8" stroke="#2B5FA6" strokeWidth="1.4" strokeLinecap="round" />
-      <circle cx="11" cy="11" r="4" stroke="#2B5FA6" strokeWidth="1.4" />
+      <path d="M11 7v8M7 11h8" stroke="rgb(var(--blue))" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="11" cy="11" r="4" stroke="rgb(var(--blue))" strokeWidth="1.4" />
     </svg>
   ),
   "hv-diagnostics": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <path d="M11 3L5 10h5l-1 8 8-10h-5z" stroke="#7a4d00" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 3L5 10h5l-1 8 8-10h-5z" stroke="var(--amber-ink)" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   "pre-purchase": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <rect x="3" y="5" width="16" height="12" rx="2" stroke="#2B5FA6" strokeWidth="1.4" />
-      <path d="M7 10h8M7 13h5" stroke="#2B5FA6" strokeWidth="1.4" strokeLinecap="round" />
+      <rect x="3" y="5" width="16" height="12" rx="2" stroke="rgb(var(--blue))" strokeWidth="1.4" />
+      <path d="M7 10h8M7 13h5" stroke="rgb(var(--blue))" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   ),
   "basic-warranty": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <path d="M11 3l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V5z" stroke="#2B5FA6" strokeWidth="1.4" strokeLinejoin="round" />
-      <path d="M8.5 11l2 2 3.5-4" stroke="#2B5FA6" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 3l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V5z" stroke="rgb(var(--blue))" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M8.5 11l2 2 3.5-4" stroke="rgb(var(--blue))" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   ),
   "battery-warranty": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <rect x="3" y="7" width="14" height="10" rx="2" stroke="#2B5FA6" strokeWidth="1.4" />
-      <path d="M7 7V5a4 4 0 018 0v2" stroke="#2B5FA6" strokeWidth="1.4" strokeLinecap="round" />
+      <rect x="3" y="7" width="14" height="10" rx="2" stroke="rgb(var(--blue))" strokeWidth="1.4" />
+      <path d="M7 7V5a4 4 0 018 0v2" stroke="rgb(var(--blue))" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   ),
   "lv-battery": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="9" stroke="#1A5C00" strokeWidth="1.4" />
-      <path d="M11 7v8M7 11h8" stroke="#1A5C00" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="11" cy="11" r="9" stroke="rgb(var(--green))" strokeWidth="1.4" />
+      <path d="M11 7v8M7 11h8" stroke="rgb(var(--green))" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   ),
   "hvac-tune-up": (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <circle cx="11" cy="11" r="2" stroke="#7a4d00" strokeWidth="1.4" />
-      <path d="M11 9V4M11 13v5M9 11H4M13 11h5" stroke="#7a4d00" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="11" cy="11" r="2" stroke="var(--amber-ink)" strokeWidth="1.4" />
+      <path d="M11 9V4M11 13v5M9 11H4M13 11h5" stroke="var(--amber-ink)" strokeWidth="1.4" strokeLinecap="round" />
     </svg>
   ),
 };
@@ -121,7 +121,7 @@ export default async function Services() {
   }
 
   return (
-    <section className="py-16 px-5 bg-white">
+    <section className="py-16 px-5 bg-brand-canvas">
       <div className="max-w-6xl mx-auto">
         <div className="mb-10">
           <span className="section-label">Core Services</span>
@@ -140,7 +140,7 @@ export default async function Services() {
             </p>
             <a
               href={BUSINESS.phoneHref}
-              className="font-body inline-flex items-center justify-center bg-brand-green text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors"
+              className="font-body inline-flex items-center justify-center bg-brand-action text-white font-semibold text-sm px-5 py-2.5 rounded-lg hover:bg-brand-green-dk transition-colors"
             >
               Call {BUSINESS.phoneDisplay}
             </a>
@@ -166,7 +166,7 @@ export default async function Services() {
                   }`}
                 >
                   {featured && (
-                    <span className="font-body text-[10px] font-semibold bg-brand-green text-white px-2.5 py-1 rounded-full mb-3 self-start tracking-wide">
+                    <span className="font-body text-[10px] font-semibold bg-brand-action text-white px-2.5 py-1 rounded-full mb-3 self-start tracking-wide">
                       Most Requested
                     </span>
                   )}
@@ -192,7 +192,7 @@ export default async function Services() {
                   </div>
                   <Link
                     href={slug?.current ? `/services#${slug.current}` : "/services"}
-                    className="font-body text-xs font-semibold text-brand-green hover:text-brand-green-dk mt-3 inline-flex items-center gap-1 transition-colors"
+                    className="font-body text-xs font-semibold text-brand-green hover:underline mt-3 inline-flex items-center gap-1 transition-colors"
                   >
                     Details &amp; pricing →
                   </Link>
