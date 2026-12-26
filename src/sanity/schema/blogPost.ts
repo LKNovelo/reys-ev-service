@@ -1,4 +1,5 @@
 import { defineField, defineType, defineArrayMember } from "sanity";
+import { BLOG_CATEGORIES, DESCRIPTION_MAX, TITLE_MAX } from "../../lib/blogRules";
 
 export const blogPostSchema = defineType({
   name:  "blogPost",
@@ -13,15 +14,7 @@ export const blogPostSchema = defineType({
       defineField({ name: "alt", title: "Alt text", type: "string", validation: (r) => r.required() }),
       defineField({ name: "caption", title: "Caption (optional)", type: "string" }),
     ]}),
-    defineField({ name: "category", title: "Category", type: "string", options: { list: [
-      { title: "Battery", value: "Battery" },
-      { title: "Software", value: "Software" },
-      { title: "Charging", value: "Charging" },
-      { title: "Tires", value: "Tires" },
-      { title: "Service finding", value: "Service finding" },
-      { title: "EV 101", value: "EV 101" },
-      { title: "Supercharger", value: "Supercharger" },
-    ]}, validation: (r) => r.required() }),
+    defineField({ name: "category", title: "Category", type: "string", options: { list: BLOG_CATEGORIES.map((name) => ({ title: name, value: name })) }, validation: (r) => r.required() }),
     defineField({
       name: "keywords",
       title: "Keywords / filter tags",
@@ -87,8 +80,8 @@ export const blogPostSchema = defineType({
       ], preview: { select: { title: "title", subtitle: "source" } }}),
     ]}),
     defineField({ name: "relatedPosts", title: "Related posts (max 3)", type: "array", of: [defineArrayMember({ type: "reference", to: [{ type: "blogPost" }] })], validation: (r) => r.max(3) }),
-    defineField({ name: "seoTitle", title: "SEO title override", type: "string", validation: (r) => r.max(60) }),
-    defineField({ name: "seoDesc", title: "SEO meta description", type: "text", rows: 2, validation: (r) => r.max(155) }),
+    defineField({ name: "seoTitle", title: "SEO title override", type: "string", validation: (r) => r.max(TITLE_MAX) }),
+    defineField({ name: "seoDesc", title: "SEO meta description", type: "text", rows: 2, validation: (r) => r.max(DESCRIPTION_MAX) }),
   ],
   orderings: [
     { title: "Published (newest)", name: "publishedAtDesc", by: [{ field: "publishedAt", direction: "desc" }] },

@@ -49,9 +49,7 @@ export const BUSINESS = {
  * JSON-LD to every page. The GeoCircle in JsonLd.tsx expresses the true
  * boundary; this list gives search engines familiar names to match against.
  *
- * Coordinates are included so `assertCitiesInRange()` can verify at build time
- * that nothing here has drifted outside the radius. If the service-area center
- * or ring model in serviceArea.ts changes, that check will catch it.
+ * tests/site.test.ts fails if a city here is outside the radius.
  *
  * NOTE: mountain and high-desert entries (Big Bear, Idyllwild, Victorville,
  * Palmdale, Lancaster) are inside the radius by straight-line distance but are
