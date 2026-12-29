@@ -223,11 +223,14 @@ export async function POST(request: Request) {
     `Service Request — ${f.service || "Not specified"} — ${vehicle} — ${f.name}`
   );
 
+  const hasCustomerEmail = Boolean(f.email);
+  const noEmailWarning = `No customer email provided — call or text ${f.phone} (${f.contactpref || "Phone call"}). Do NOT reply to this email.`;
+
   const rows: Array<[string, string]> = [
     ["Service needed", f.service || "Not specified"],
     ["Name", f.name],
     ["Phone", f.phone],
-    ["Email", f.email || "—"],
+    ["Email", f.email || "Not provided (do not reply by email)"],
     ["Vehicle", vehicle],
     ["Location / zip", f.location || "—"],
     ["Preferred contact", f.contactpref || "Phone call"],
@@ -236,6 +239,7 @@ export async function POST(request: Request) {
 
   const text = [
     "Service request from raysevservice.com",
+    hasCustomerEmail ? "" : `⚠️ ${noEmailWarning}`,
     "",
     ...rows.map(([label, value]) => `${label}: ${value}`),
     "",
@@ -249,6 +253,13 @@ export async function POST(request: Request) {
     <div style="font-family:system-ui,-apple-system,sans-serif;color:#1A1A1A;max-width:600px">
       <h2 style="font-size:17px;margin:0 0 4px">New service request</h2>
       <p style="font-size:13px;color:#6B7280;margin:0 0 18px">via raysevservice.com</p>
+      ${
+        hasCustomerEmail
+          ? ""
+          : `<div style="background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;border-radius:6px;padding:10px 12px;font-size:13px;font-weight:600;margin:0 0 16px">⚠️ ${escapeHtml(
+              noEmailWarning
+            )}</div>`
+      }
       <table style="border-collapse:collapse;width:100%;font-size:14px">
         ${rows
           .map(

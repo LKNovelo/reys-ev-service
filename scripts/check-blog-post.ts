@@ -25,9 +25,10 @@ import { createClient } from "@sanity/client";
 import { checkPost, fromSanity, parseMarkdown, type SanityPost } from "../src/lib/blogRules";
 
 function report(name: string, problems: ReturnType<typeof checkPost>) {
-  console.log(`${problems.length ? "✗" : "✓"} ${name}`);
+  const blocking = problems.filter(({ kind }) => kind !== "note");
+  console.log(`${blocking.length ? "✗" : "✓"} ${name}`);
   for (const { kind, message } of problems) console.log(`   ${kind}: ${message}`);
-  return problems.length;
+  return blocking.length;
 }
 
 async function livePosts() {
@@ -50,7 +51,7 @@ async function main() {
   if (!target) throw new Error("Name a draft, or use --live. See the top of scripts/check-blog-post.ts.");
   let count = 0;
   if (target === "--live") {
-    for (const post of await livePosts()) count += report(`/blog/${post.slug}`, checkPost(fromSanity(post)));
+    for (const post of await livePosts()) count += report(`/blog/${post.slug}`, checkPost(fromSanity(post), { mode: "live" }));
   } else {
     count = report(target, checkPost(parseMarkdown(fs.readFileSync(target, "utf8"))));
   }

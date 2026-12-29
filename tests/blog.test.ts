@@ -45,6 +45,7 @@ const BREAKS: [string, (draft: string) => string, RegExp][] = [
   ["call to action in the middle", (d) => d + "\nOne more thing.\n", /very end/],
   ["filler", (d) => d.replace("Your range", "In today's world, your range"), /Cut or replace/],
   ["wrong claim", (d) => d.replace("Your range", "The fuse box under the frunk. Your range"), /eFuses/],
+  ["broken Tesla link", (d) => d.replace("https://www.epa.gov/", "https://support.tesla.com/en_US/article/da4xx"), /Tesla support link is broken/],
   ["invented shop number", (d) => d.replace("Your range", "We serviced 500 EVs in 2025. Your range"), /ask Ray: Is this true/],
   ["open question", (d) => d.replace("Your range", "[RAY: how many cars?] Your range"), /ask Ray: \[RAY/],
 ];
@@ -74,4 +75,27 @@ test("reads a post from Sanity", () => {
   const found = checkPost(post).map(({ message }) => message).join("\n");
   assert.match(found, /We fixed 40 cars/);
   assert.match(found, /alt text/);
+});
+
+test("Model 3 is not misread as a shop count, and live mode catches broken references", () => {
+  const model3Draft = GOOD.replace("Your range", "The filter we pulled from the Model 3, packed with leaves.");
+  assert.deepEqual(messages(model3Draft), []);
+
+  const liveLegacyPost = fromSanity({
+    title: "Tesla 12V Battery Guide",
+    excerpt: "How to spot a weak low-voltage battery before your car will not wake.",
+    category: "Battery",
+    keywords: ["12V"],
+    coverImage: { alt: "12V battery test" },
+    body: [
+      { _type: "block", style: "h2", children: [{ text: "Signs" }] },
+      { _type: "block", style: "normal", children: [{ text: filler }] },
+    ],
+    references: [{ title: "Tesla Guide", url: "https://support.tesla.com/en_US/article/da4xx" }],
+  });
+  const liveProblems = checkPost(liveLegacyPost, { mode: "live" });
+  assert.deepEqual(
+    liveProblems.filter(({ kind }) => kind !== "note").map(({ message }) => message),
+    ['This Tesla support link is broken. Found: "Tesla Guide https://support.tesla.com/en_US/article/da4xx"']
+  );
 });
